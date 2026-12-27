@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>舞ちゃんの大冒険 〜調布のすーさん家へ〜</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #fdf2f8;
+            touch-action: manipulation;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .bubble-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.18), 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .bubble-btn:active, .bubble-btn.pressed {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.18), 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .title-float {
+            animation: float 2.8s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .station-pop {
+            animation: popInOut 2.4s ease-in-out forwards;
+        }
+        @keyframes popInOut {
+            0% { opacity: 0; transform: translate(-50%, -20px) scale(0.8); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+            25% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -15px) scale(0.9); }
+        }
+        .score-float {
+            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+        }
+        /* 京王線風の駅名標デザイン */
+        .keio-sign {
+            background: #ffffff;
+            border: 4px solid #dd0077;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .keio-line-bar {
+            background: linear-gradient(90deg, #dd0077 0%, #dd0077 70%, #004098 70%, #004098 100%);
+        }
+        /* エンディング紙吹雪アニメーション */
+        @keyframes confettiFall {
+            0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.85; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            border-radius: 2px;
+            animation: confettiFall linear infinite;
+            pointer-events: none;
+        }
+        /* エンディングキラキラ */
+        @keyframes sparklePulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+            50% { transform: scale(1.25) rotate(15deg); opacity: 1; }
+        }
+        .sparkle-item {
+            animation: sparklePulse 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col items-center justify-center bg-gradient-to-b from-pink-100 via-sky-100 to-pink-50">
+
+    <!-- ゲーム全体コンテナ -->
+    <div id="gameContainer" class="relative w-full h-full max-w-5xl max-h-[720px] md:rounded-3xl md:shadow-2xl overflow-hidden bg-sky-200 border-0 md:border-4 border-white flex flex-col">
+        
+        <!-- キャンバスエリア -->
+        <div class="relative flex-1 w-full overflow-hidden">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- プレイ中 HUD -->
+            <div id="hud" class="hidden absolute top-0 left-0 right-0 p-3 md:p-4 pointer-events-none flex flex-col gap-2">
+                <div class="flex justify-between items-start gap-2">
+                    <!-- スコア＆駅表示 -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-2xl shadow-md border-2 border-pink-300 flex items-center gap-2">
+                            <span class="text-pink-500 font-extrabold text-xs md:text-sm">SCORE</span>
+                            <span id="scoreDisplay" class="text-xl md:text-2xl font-extrabold text-gray-800 tabular-nums">1000</span>
+                        </div>
+                        <div class="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full shadow border border-sky-300 flex items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-pink-600"></span>
+                            <span id="nextStationDisplay" class="text-xs md:text-sm font-bold text-gray-700">つぎは 明大前</span>
+                        </div>
+                    </div>
+
+                    <!-- 残り距離 -->
+                    <div class="bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-2xl shadow-md border-2 border-sky-400 text-right">
+                        <div class="text-[10px] md:text-xs font-bold text-sky-600 leading-tight">調布まで のこり</div>
+                        <div class="flex items-baseline justify-end gap-1">
+                            <span id="distanceDisplay" class="text-xl md:text-2xl font-extrabold text-sky-700 tabular-nums">9.50</span>
+                            <span class="text-xs md:text-sm font-bold text-sky-600">km</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 路線図プログレスバー -->
+                <div class="w-full max-w-md mx-auto bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-full shadow border border-pink-200 mt-1">
+                    <div class="relative w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-pink-500 via-purple-400 to-sky-500 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[9px] md:text-[10px] font-bold text-gray-600 mt-1 px-0.5">
+                        <span>永福町</span>
+                        <span>明大前</span>
+                        <span>桜上水</span>
+                        <span>千歳烏山</span>
+                        <span class="text-pink-600">調布</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 駅通過ポップアップ -->
+            <div id="stationBanner" class="hidden absolute top-24 left-1/2 pointer-events-none z-20">
+                <div class="keio-sign rounded-xl overflow-hidden min-w-[200px] text-center">
+                    <div class="px-5 py-2">
+                        <div id="stationBannerSub" class="text-[10px] font-bold text-pink-600">つうかポイント！</div>
+                        <div id="stationBannerName" class="text-2xl font-extrabold text-gray-800 tracking-wider">明大前</div>
+                    </div>
+                    <div class="keio-line-bar h-2 w-full"></div>
+                </div>
+            </div>
+
+            <!-- タイトル画面オーバーレイ -->
+            <div id="titleScreen" class="absolute inset-0 bg-gradient-to-b from-sky-300/90 via-pink-100/90 to-pink-200/95 flex flex-col items-center justify-center p-4 z-30">
+                <div class="flex flex-col items-center max-w-lg w-full text-center">
+                    <div class="inline-block bg-white/90 text-pink-600 text-xs md:text-sm font-extrabold px-4 py-1 rounded-full shadow mb-2 border border-pink-200">
+                        永福町 → 調布 すーさん家
+                    </div>
+                    <h1 class="text-3xl md:text-5xl font-extrabold text-pink-600 score-float leading-tight mb-2">
+                        舞ちゃんの大冒険
+                    </h1>
+                    <p class="text-sm md:text-base font-bold text-sky-800 mb-3">
+                        〜ジャンプで進め！すーさん家へGO！〜
+                    </p>
+
+                    <!-- 舞ちゃんSVGイラスト（タイトル用） -->
+                    <div id="titleMaiIcon" class="w-28 h-28 md:w-36 md:h-36 title-float mb-3 drop-shadow-lg"></div>
+
+                    <!-- 難易度選択 -->
+                    <div class="bg-white/85 backdrop-blur-sm p-3 rounded-2xl shadow-lg border-2 border-white w-full max-w-xs mb-4">
+                        <div class="text-xs font-extrabold text-gray-600 mb-2">なんいどを えらんでね</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="selectDifficulty('easy')" id="diff-easy" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-white text-gray-700 border-gray-200">
+                                やさしい
+                            </button>
+                            <button onclick="selectDifficulty('normal')" id="diff-normal" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-pink-500 text-white border-pink-600 shadow">
+                                ふつう
+                            </button>
+                            <button onclick="selectDifficulty('hard')" id="diff-hard" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-white text-gray-700 border-gray-200">
+                                むずかしい
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- スタートボタン -->
+                    <button onclick="startGame()" class="bubble-btn w-full max-w-xs py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-400 text-white text-xl md:text-2xl font-extrabold border-4 border-white tracking-wider">
+                        しゅっぱつ！
+                    </button>
+
+                    <!-- 説明・仕様ボタン -->
+                    <button onclick="toggleHelp(true)" class="mt-3 bubble-btn px-5 py-2 rounded-full bg-white/95 text-sky-700 text-sm font-extrabold border-2 border-sky-300 flex items-center gap-1.5">
+                        <span>📖</span><span>あそびかた・仕様</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 説明・仕様モーダル -->
+            <div id="helpModal" class="hidden absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+                <div class="bg-white rounded-3xl shadow-2xl border-4 border-pink-300 p-5 max-w-md w-full text-left max-h-[85vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-pink-100">
+                        <h3 class="text-lg md:text-xl font-extrabold text-pink-600">📖 あそびかた・仕様</h3>
+                        <button onclick="toggleHelp(false)" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-extrabold flex items-center justify-center">✕</button>
+                    </div>
+                    <div class="space-y-3 text-xs md:text-sm font-bold text-gray-700 leading-relaxed">
+                        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200">
+                            <div class="text-sky-700 font-extrabold mb-1">🎯 ストーリー</div>
+                            舞ちゃんが<strong>永福町</strong>をスタートし、<strong>明大前 → 桜上水 → 千歳烏山</strong>を通過して、約30秒で<strong>調布のすーさん家</strong>を目指します！
+                        </div>
+                        <div class="bg-pink-50 p-3 rounded-2xl border border-pink-200">
+                            <div class="text-pink-600 font-extrabold mb-1">🎮 そうさ方法</div>
+                            画面下の大きな<strong>「ジャンプ」ボタン</strong>だけ！（PCはスペースキー）<br>
+                            <strong>長押し</strong>する長さでジャンプの高さを調整できます。
+                        </div>
+                        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                            <div class="text-amber-700 font-extrabold mb-1">🧱 ステージのギミック</div>
+                            ・<strong>土管・階段</strong>：上から乗れるよ！横にぶつかると止まってしまうのでジャンプで越えよう！<br>
+                            ・<strong>坂道</strong>：そのまま走って登れるよ！<br>
+                            ・<strong>ハテナブロック（?）</strong>：上に乗ることも、<strong>下からジャンプで叩いて+50点</strong>もらうこともできるよ！<br>
+                            ・<strong>敵・障害物・穴</strong>：炎（🔥）・お化け（👻）・爆弾（💣）・穴などに当たると減点！<br>
+                            ・<strong>アイテム（🎀🍰🍓💎👑など）</strong>：取ると大きく加点！<br>
+                            ・駅を通過するたびに背景の空や景色が変わるよ！
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200">
+                            <div class="text-purple-700 font-extrabold mb-1">🏆 エンディング分岐</div>
+                            ゴール時のスコアに応じて、<strong>S+（2200点〜）・S（1700点〜）・A（1200点〜）・B</strong>の4段階ですーさんのセリフや演出、紙吹雪の量が変化するよ！
+                        </div>
+                    </div>
+                    <button onclick="toggleHelp(false)" class="mt-4 w-full py-2.5 rounded-full bg-pink-500 text-white font-extrabold border-2 border-white shadow">
+                        とじる
+                    </button>
+                </div>
+            </div>
+            <!-- エンディング画面オーバーレイ -->
+            <div id="endingScreen" class="hidden absolute inset-0 bg-gradient-to-b from-amber-100/95 via-pink-100/95 to-sky-100/95 flex flex-col items-center justify-center p-2 md:p-4 z-30 overflow-hidden">
+                <!-- 紙吹雪コンテナ -->
+                <div id="endingConfetti" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                <div class="relative z-10 flex flex-col items-center justify-center w-full max-w-md my-auto">
+                    <!-- 枠の上に出した舞ちゃん＆すーさん -->
+                    <div class="flex items-end justify-center gap-4 mb-1 relative z-20 shrink-0">
+                        <span class="sparkle-item text-2xl md:text-3xl mb-4">✨</span>
+                        <div class="flex flex-col items-center">
+                            <div class="text-[10px] font-extrabold text-pink-600 bg-white/95 px-2.5 py-0.5 rounded-full shadow border border-pink-200 mb-0.5">舞ちゃん</div>
+                            <div id="endingMaiIcon" class="w-20 h-20 md:w-24 md:h-24 title-float drop-shadow-lg" style="transform: scaleX(-1);"></div>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="text-[10px] font-extrabold text-gray-700 bg-white/95 px-2.5 py-0.5 rounded-full shadow border border-gray-300 mb-0.5">すーさん</div>
+                            <div id="endingSuIcon" class="w-20 h-20 md:w-24 md:h-24 title-float drop-shadow-lg" style="animation-delay: -1.2s;"></div>
+                        </div>
+                        <span class="sparkle-item text-2xl md:text-3xl mb-4" style="animation-delay: -0.9s;">🎉</span>
+                    </div>
+
+                    <!-- スコア・メッセージ枠 -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-pink-300 p-3 md:p-5 w-full text-center flex flex-col items-center">
+                        <div id="endingBadge" class="text-[10px] md:text-xs font-extrabold text-white bg-pink-500 px-3 py-0.5 rounded-full mb-1 shadow shrink-0">
+                            GOAL!! とうちゃく！
+                        </div>
+                        <h2 id="endingTitle" class="text-lg md:text-2xl font-extrabold text-gray-800 mb-1 shrink-0">
+                            すーさん家に ついたよ！
+                        </h2>
+                        <p id="endingMessage" class="text-[11px] md:text-sm font-bold text-gray-600 mb-2 leading-snug shrink-0">
+                            「舞ちゃん、おかえりー！よくがんばったね！」<br>
+                            永福町から調布まで 無事とうちゃく！
+                        </p>
+
+                        <div class="w-full bg-pink-50 rounded-2xl p-2 border-2 border-pink-200 mb-2.5 grid grid-cols-2 gap-1 shrink-0">
+                            <div>
+                                <div class="text-[10px] font-bold text-pink-500">最終スコア</div>
+                                <div id="finalScore" class="text-lg md:text-2xl font-extrabold text-gray-800">1250</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-sky-600">ランク</div>
+                                <div id="finalRank" class="text-lg md:text-2xl font-extrabold text-amber-500">S</div>
+                            </div>
+                            <div class="col-span-2 flex justify-center gap-4 text-[10px] md:text-[11px] font-bold text-gray-600 pt-1 border-t border-pink-200">
+                                <span>💎 たからもの: <span id="finalItems">0</span></span>
+                                <span>💦 ダメージ: <span id="finalHits">0</span></span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 w-full shrink-0">
+                            <button onclick="backToTitle()" class="bubble-btn flex-1 py-2 rounded-full bg-sky-400 text-white text-xs md:text-sm font-extrabold border-2 border-white">
+                                タイトルへ
+                            </button>
+                            <button onclick="startGame()" class="bubble-btn flex-1 py-2 rounded-full bg-pink-500 text-white text-xs md:text-sm font-extrabold border-2 border-white">
+                                もういちど！
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下部コントロールバー（ジャンプボタンのみ・幅広） -->
+        <div id="controlBar" class="hidden w-full bg-gradient-to-r from-pink-200 via-white to-sky-200 py-3 px-2 sm:px-4 flex justify-center items-center border-t-4 border-white shadow-inner">
+            <button id="jumpBtn" class="bubble-btn w-full py-4 sm:py-5 rounded-full bg-gradient-to-b from-pink-400 to-pink-600 text-white text-xl md:text-3xl font-extrabold border-4 border-white tracking-widest flex items-center justify-center gap-3 cursor-pointer">
+                <span>▲</span>
+                <span>ジャンプ（ながおしで たかく！）</span>
+                <span>▲</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 舞ちゃんキャラクターSVG（ピンク＆水色のリボン、ツインテール、白いくま）
+        // ==========================================
+        const maiSvgString = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="120" height="130">
+            <!-- ツインテール（左・右） -->
+            <path d="M26 42 C6 55, 8 88, 22 98 C30 104, 34 86, 30 70 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M94 42 C114 55, 112 88, 98 98 C90 104, 86 86, 90 70 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 大きなリボン（ピンク＆水色） -->
+            <path d="M60 22 C44 2, 22 6, 26 24 C29 36, 46 32, 60 24 Z" fill="#ff7aa2" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M60 22 C76 2, 98 6, 94 24 C91 36, 74 32, 60 24 Z" fill="#7dd3fc" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="40" cy="18" r="2.5" fill="#ffffff"/>
+            <circle cx="34" cy="24" r="2" fill="#ffffff"/>
+            <circle cx="80" cy="18" r="2.5" fill="#ffffff"/>
+            <circle cx="86" cy="24" r="2" fill="#ffffff"/>
+            <rect x="53" y="16" width="14" height="13" rx="6" fill="#fbcfe8" stroke="#5b3238" stroke-width="2.8"/>
+            <!-- 顔＆髪 -->
+            <circle cx="60" cy="54" r="30" fill="#f3b6c6" stroke="#5b3238" stroke-width="3"/>
+            <ellipse cx="60" cy="59" rx="25" ry="22" fill="#fff2e6" stroke="#5b3238" stroke-width="2.8"/>
+            <!-- 前髪 -->
+            <path d="M32 50 C36 28, 84 28, 88 50 L80 44 L73 52 L66 40 L59 52 L52 40 L45 52 L39 44 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 目＆ほっぺ＆口 -->
+            <ellipse cx="48" cy="60" rx="5" ry="6" fill="#5b3238"/>
+            <circle cx="46.5" cy="58" r="2" fill="#ffffff"/>
+            <ellipse cx="72" cy="60" rx="5" ry="6" fill="#5b3238"/>
+            <circle cx="70.5" cy="58" r="2" fill="#ffffff"/>
+            <ellipse cx="41" cy="67" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.7"/>
+            <ellipse cx="79" cy="67" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.7"/>
+            <path d="M56 67 Q60 71 64 67" fill="none" stroke="#5b3238" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- ドレス（青＆ピンク＆白エプロン） -->
+            <path d="M34 114 L42 82 Q60 78 78 82 L86 114 Q60 120 34 114 Z" fill="#7dd3fc" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M36 108 Q60 116 84 108 L86 114 Q60 120 34 114 Z" fill="#ff7aa2" stroke="#5b3238" stroke-width="2"/>
+            <path d="M46 86 Q60 84 74 86 L76 108 Q60 112 44 108 Z" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
+            <!-- 白いくまのぬいぐるみ -->
+            <circle cx="53" cy="86" r="4" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
+            <circle cx="67" cy="86" r="4" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
+            <ellipse cx="60" cy="94" rx="10" ry="8.5" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
+            <circle cx="57" cy="93" r="1.4" fill="#5b3238"/>
+            <circle cx="63" cy="93" r="1.4" fill="#5b3238"/>
+            <path d="M58 96 Q60 98 62 96" fill="none" stroke="#5b3238" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- 足 -->
+            <rect x="46" y="114" width="10" height="10" rx="4" fill="#ff7aa2" stroke="#5b3238" stroke-width="2.5"/>
+            <rect x="64" y="114" width="10" height="10" rx="4" fill="#ff7aa2" stroke="#5b3238" stroke-width="2.5"/>
+        </svg>`;
+
+        const maiImg = new Image();
+        maiImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(maiSvgString);
+
+        // ==========================================
+        // すーさんキャラクターSVG（クールな黒髪・黒トレーナーを再現）
+        // ==========================================
+        const suSvgString = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="120" height="130">
+            <!-- 体（黒のトレーナー） -->
+            <path d="M12 128 L24 90 Q60 80 96 90 L108 128 Z" fill="#18181b" stroke="#09090b" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 首元のクルーネック＆鎖骨の影 -->
+            <path d="M40 88 Q60 100 80 88" fill="none" stroke="#27272a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M46 76 L46 92 L74 92 L74 76 Z" fill="#f3e5db"/>
+            <path d="M46 78 Q60 88 74 78" fill="#d8c3b8" opacity="0.6"/>
+            <!-- 耳（ピアス付き） -->
+            <ellipse cx="29" cy="60" rx="5.5" ry="8.5" fill="#f3e5db" stroke="#3f3f46" stroke-width="2"/>
+            <circle cx="30" cy="66" r="1.3" fill="#27272a"/>
+            <!-- 頬杖の袖＆手（右側） -->
+            <path d="M98 118 L86 78 L108 72 L118 118 Z" fill="#18181b" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M84 74 Q88 52 98 50 Q106 50 106 64 L98 76 Z" fill="#f3e5db" stroke="#3f3f46" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 顔（シャープな輪郭） -->
+            <path d="M30 48 C30 22, 90 22, 90 48 C90 72, 74 84, 58 84 C42 84, 30 72, 30 48 Z" fill="#f9efe7" stroke="#27272a" stroke-width="2.5"/>
+            <!-- クールな黒髪（前髪重め＆繊細な毛束） -->
+            <path d="M24 56 C20 20, 40 6, 62 6 C84 6, 98 22, 94 56 L88 46 L84 60 L78 44 L73 60 L66 42 L60 62 L53 42 L48 58 L41 44 L36 58 L30 46 Z" fill="#18181b" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M34 36 Q52 24 72 28" fill="none" stroke="#52525b" stroke-width="1.8" opacity="0.7"/>
+            <!-- 目（少し伏し目でクールな淡いグレー瞳） -->
+            <path d="M39 54 Q47 51 54 55" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="47" cy="56" rx="4.2" ry="3.2" fill="#64748b"/>
+            <circle cx="47" cy="56" r="1.8" fill="#0f172a"/>
+            <circle cx="48.5" cy="55" r="0.9" fill="#ffffff"/>
+            <path d="M67 55 Q75 51 82 54" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="74" cy="56" rx="4.2" ry="3.2" fill="#64748b"/>
+            <circle cx="74" cy="56" r="1.8" fill="#0f172a"/>
+            <circle cx="75.5" cy="55" r="0.9" fill="#ffffff"/>
+            <!-- 鼻 -->
+            <path d="M59 58 L57 66 L61 67" fill="none" stroke="#a88b7d" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- 口（少し微笑んだクールな線）＆口元のほくろ -->
+            <path d="M51 73 Q59 76 66 72" fill="none" stroke="#3f3f46" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="53" cy="77" r="1.2" fill="#18181b"/>
+        </svg>`;
+
+        const suImg = new Image();
+        suImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(suSvgString);
+
+        // タイトル・エンディング画面に舞ちゃん・すーさんSVGを配置
+        document.getElementById('titleMaiIcon').innerHTML = maiSvgString;
+        document.getElementById('titleMaiIcon').style.transform = 'scaleX(-1)';
+        document.getElementById('endingMaiIcon').innerHTML = maiSvgString;
+        document.getElementById('endingSuIcon').innerHTML = suSvgString;
+
+        // ==========================================
+        // サウンド＆BGM（Tone.js）
+        // ==========================================
+        let synth = null;
+        let bgmSynth = null;
+        let bgmLoop = null;
+
+        function initAudio() {
+            if (!synth) {
+                try {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
+                    }).toDestination();
+                } catch(e){}
+            }
+            if (!bgmSynth) {
+                try {
+                    bgmSynth = new Tone.Synth({
+                        oscillator: { type: 'square' },
+                        volume: -18,
+                        envelope: { attack: 0.02, decay: 0.1, sustain: 0.2, release: 0.1 }
+                    }).toDestination();
+                    const melody = [
+                        "C5", "E5", "G5", "E5", "F5", "A5", "G5", null,
+                        "E5", "C5", "D5", "F5", "E5", "D5", "C5", null
+                    ];
+                    let step = 0;
+                    bgmLoop = new Tone.Loop(time => {
+                        const note = melody[step % melody.length];
+                        if (note) {
+                            bgmSynth.triggerAttackRelease(note, "8n", time);
+                        }
+                        step++;
+                    }, "8n");
+                } catch(e){}
+            }
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+            } catch(e){}
+        }
+
+        function startBGM() {
+            if (!bgmLoop) return;
+            try {
+                Tone.Transport.bpm.value = 148;
+                bgmLoop.start(0);
+                Tone.Transport.start();
+            } catch(e){}
+        }
+
+        function stopBGM() {
+            if (!bgmLoop) return;
+            try {
+                bgmLoop.stop();
+                Tone.Transport.stop();
+            } catch(e){}
+        }
+        function toggleHelp(show) {
+            const modal = document.getElementById('helpModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+        function playJumpSound() {
+            if (!synth) return;
+            try { synth.triggerAttackRelease("C5", "16n"); } catch(e){}
+        }
+        function playCoinSound() {
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                synth.triggerAttackRelease("E5", "16n", now);
+                synth.triggerAttackRelease("B5", "16n", now + 0.06);
+            } catch(e){}
+        }
+        function playHitSound() {
+            if (!synth) return;
+            try { synth.triggerAttackRelease("A2", "8n"); } catch(e){}
+        }
+        function playStationSound() {
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                synth.triggerAttackRelease("G4", "16n", now);
+                synth.triggerAttackRelease("C5", "16n", now + 0.08);
+                synth.triggerAttackRelease("E5", "8n", now + 0.16);
+            } catch(e){}
+        }
+        function playGoalSound() {
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                ["C5","E5","G5","C6"].forEach((note, i) => {
+                    synth.triggerAttackRelease(note, "8n", now + i * 0.12);
+                });
+            } catch(e){}
+        }
+
+        // ==========================================
+        // ゲーム設定と状態変数
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let canvasWidth = 800;
+        let canvasHeight = 500;
+        let groundY = 400;
+
+        // 駅データ（永福町 -> 調布 約9.5km、30秒程度でゴール）＋背景テーマ
+        const STATIONS = [
+            { name: "永福町", dist: 0.0, progress: 0.0, skyTop: "#38bdf8", skyMid: "#bae6fd", skyBot: "#fce7f3", bldg: "#818cf844", groundTop: "#4ade80" },
+            { name: "明大前", dist: 1.5, progress: 0.2, skyTop: "#60a5fa", skyMid: "#fbcfe8", skyBot: "#fdf2f8", bldg: "#f472b644", groundTop: "#86efac" },
+            { name: "桜上水", dist: 3.3, progress: 0.45, skyTop: "#fb7185", skyMid: "#fdba74", skyBot: "#fef08a", bldg: "#ea580c44", groundTop: "#a3e635" },
+            { name: "千歳烏山", dist: 5.8, progress: 0.72, skyTop: "#4f46e5", skyMid: "#a855f7", skyBot: "#f472b6", bldg: "#312e8155", groundTop: "#34d399" },
+            { name: "調布（すーさん家）", dist: 9.5, progress: 1.0, skyTop: "#f43f5e", skyMid: "#fbbf24", skyBot: "#fef3c7", bldg: "#fb718544", groundTop: "#4ade80" }
+        ];
+        const TOTAL_KM = 9.5;
+        const GOAL_TIME_SEC = 30; // 約30秒でゴール
+
+        let difficulty = 'normal';
+        const DIFF_SETTINGS = {
+            easy:   { speed: 340, obstacleFreq: 1.65, enemySpeed: 100, holeChance: 0.2, penalty: 50 },
+            normal: { speed: 390, obstacleFreq: 1.25, enemySpeed: 150, holeChance: 0.3, penalty: 100 },
+            hard:   { speed: 440, obstacleFreq: 0.95, enemySpeed: 200, holeChance: 0.38, penalty: 150 }
+        };
+
+        let gameState = 'title'; // title, playing, ending
+        let score = 1000;
+        let itemsCollected = 0;
+        let hitCount = 0;
+        let progress = 0; // 0.0 to 1.0
+        let lastTime = 0;
+        let worldDistance = 0;
+        let goalWorldDistance = 10000;
+        let currentStationIdx = 0;
+        let spawnTimer = 0;
+        let itemTimer = 0;
+        let bgOffset = 0;
+        let invulnTimer = 0;
+
+        // プレイヤー（舞ちゃん）
+        const player = {
+            x: 110,
+            y: 0,
+            w: 58,
+            h: 64,
+            vy: 0,
+            isGrounded: true,
+            isJumping: false,
+            jumpHoldTime: 0,
+            maxJumpHold: 0.26, // 長押しで高さ調整
+            bobPhase: 0
+        };
+
+        let obstacles = []; // 障害物・敵
+        let holes = [];     // 穴
+        let items = [];     // アイテム・宝物
+        let platforms = []; // 坂道・階段・土管・ブロック
+        let particles = []; // エフェクト・浮き文字
+        let clouds = [];
+
+        // 難易度選択UI
+        function selectDifficulty(diff) {
+            difficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white', 'border-pink-600', 'shadow');
+                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+            });
+            const active = document.getElementById('diff-' + diff);
+            active.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+            active.classList.add('bg-pink-500', 'text-white', 'border-pink-600', 'shadow');
+        }
+
+        // キャンバスリサイズ
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            canvasWidth = parent.clientWidth;
+            canvasHeight = parent.clientHeight;
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+            groundY = canvasHeight - Math.max(60, canvasHeight * 0.16);
+            player.x = Math.min(130, canvasWidth * 0.18);
+            if (player.isGrounded) {
+                player.y = groundY - player.h;
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // 雲の初期化
+        function initClouds() {
+            clouds = [];
+            for (let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: Math.random() * 1000,
+                    y: 40 + Math.random() * 110,
+                    scale: 0.7 + Math.random() * 0.6,
+                    speed: 20 + Math.random() * 25
+                });
+            }
+        }
+
+        // 駅通過バナー表示
+        function showStationBanner(stationName, subText) {
+            const banner = document.getElementById('stationBanner');
+            document.getElementById('stationBannerName').textContent = stationName;
+            document.getElementById('stationBannerSub').textContent = subText;
+            banner.classList.remove('hidden');
+            banner.classList.remove('station-pop');
+            void banner.offsetWidth; // reflow
+            banner.classList.add('station-pop');
+            playStationSound();
+        }
+
+        // ゲーム開始
+        function startGame() {
+            initAudio();
+            resizeCanvas();
+            initClouds();
+
+            const conf = DIFF_SETTINGS[difficulty];
+            score = 1000;
+            itemsCollected = 0;
+            hitCount = 0;
+            progress = 0;
+            worldDistance = 0;
+            goalWorldDistance = conf.speed * GOAL_TIME_SEC;
+            currentStationIdx = 0;
+            spawnTimer = 1.0;
+            itemTimer = 0.6;
+            invulnTimer = 0;
+
+            obstacles = [];
+            holes = [];
+            items = [];
+            platforms = [];
+            particles = [];
+
+            player.y = groundY - player.h;
+            player.vy = 0;
+            player.isGrounded = true;
+            player.isJumping = false;
+            player.jumpHoldTime = 0;
+
+            gameState = 'playing';
+            document.getElementById('titleScreen').classList.add('hidden');
+            document.getElementById('endingScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('controlBar').classList.remove('hidden');
+
+            startBGM();
+            showStationBanner("永福町", "スタート！");
+            updateHUD();
+            lastTime = performance.now();
+        }
+
+        function backToTitle() {
+            stopBGM();
+            gameState = 'title';
+            document.getElementById('endingScreen').classList.add('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('controlBar').classList.add('hidden');
+            document.getElementById('titleScreen').classList.remove('hidden');
+        }
+
+        // ジャンプ入力（ボタン長押し対応）
+        let isJumpPressed = false;
+        const jumpBtn = document.getElementById('jumpBtn');
+
+        function pressJump(e) {
+            if (e) e.preventDefault();
+            if (gameState !== 'playing') return;
+            isJumpPressed = true;
+            jumpBtn.classList.add('pressed');
+            if (player.isGrounded) {
+                player.isGrounded = false;
+                player.isJumping = true;
+                player.jumpHoldTime = 0;
+                player.vy = -520;
+                playJumpSound();
+            }
+        }
+        function releaseJump(e) {
+            if (e) e.preventDefault();
+            isJumpPressed = false;
+            player.isJumping = false;
+            jumpBtn.classList.remove('pressed');
+        }
+
+        jumpBtn.addEventListener('mousedown', pressJump);
+        window.addEventListener('mouseup', releaseJump);
+        jumpBtn.addEventListener('touchstart', pressJump, { passive: false });
+        window.addEventListener('touchend', releaseJump);
+        window.addEventListener('touchcancel', releaseJump);
+
+        // キーボード補助（スペースキー）
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !e.repeat) pressJump(e);
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') releaseJump(e);
+        });
+
+        // 浮き文字エフェクト
+        function addFloatingText(x, y, text, color) {
+            particles.push({ x, y, text, color, life: 1.0, vy: -70 });
+        }
+
+        // 障害物・敵・穴の生成
+        function spawnHazard() {
+            const conf = DIFF_SETTINGS[difficulty];
+            const roll = Math.random();
+
+            if (roll < conf.holeChance) {
+                // 穴
+                const holeWidth = 75 + Math.random() * 45;
+                holes.push({ x: canvasWidth + 40, w: holeWidth, hit: false });
+            } else if (roll < conf.holeChance + 0.28) {
+                // 敵キャラ（🦀の代わりに👻を多めに、🍄の代わりに🔥を追加）
+                const isFlying = Math.random() < 0.45;
+                const flyingEnemies = ['🦅', '🦇', '🐝', '👻', '🛸'];
+                const groundEnemies = ['👾', '👻', '🐢', '🐍', '🐗', '🔥'];
+                const emoji = isFlying
+                    ? flyingEnemies[Math.floor(Math.random() * flyingEnemies.length)]
+                    : groundEnemies[Math.floor(Math.random() * groundEnemies.length)];
+                obstacles.push({
+                    type: 'enemy',
+                    x: canvasWidth + 40,
+                    y: isFlying ? groundY - 135 - Math.random() * 45 : groundY - 54,
+                    w: 54,
+                    h: 52,
+                    emoji: emoji,
+                    hit: false,
+                    extraSpeed: isFlying ? conf.enemySpeed * 0.65 : conf.enemySpeed * 0.35
+                });
+            } else if (roll < conf.holeChance + 0.56) {
+                // 地形ギミック（坂道・階段・土管・ブロック）
+                const pRoll = Math.random();
+                if (pRoll < 0.28) {
+                    // 土管
+                    const ph = 65 + Math.random() * 35;
+                    platforms.push({ kind: 'pipe', x: canvasWidth + 40, y: groundY - ph, w: 66, h: ph });
+                } else if (pRoll < 0.55) {
+                    // ブロック（空中に浮くハテナブロック・レンガ）
+                    const by = groundY - 115 - Math.random() * 45;
+                    platforms.push({ kind: 'block', x: canvasWidth + 40, y: by, w: 48, h: 48, hit: false, bumpY: 0 });
+                    platforms.push({ kind: 'block', x: canvasWidth + 88, y: by, w: 48, h: 48, hit: false, bumpY: 0 });
+                } else if (pRoll < 0.78) {
+                    // 階段（3段）
+                    for (let s = 0; s < 3; s++) {
+                        platforms.push({ kind: 'stair', x: canvasWidth + 40 + s * 44, y: groundY - (s + 1) * 32, w: 44, h: (s + 1) * 32 });
+                    }
+                } else {
+                    // 坂道（スロープ）
+                    platforms.push({ kind: 'slope', x: canvasWidth + 40, y: groundY - 90, w: 180, h: 90 });
+                }
+            } else {
+                // 障害物（📦を無くして💣爆弾を追加）
+                const emojis = ['🚧', '💣', '🌵'];
+                obstacles.push({
+                    type: 'block',
+                    x: canvasWidth + 40,
+                    y: groundY - 56,
+                    w: 52,
+                    h: 56,
+                    emoji: emojis[Math.floor(Math.random() * emojis.length)],
+                    hit: false,
+                    extraSpeed: 0
+                });
+            }
+        }
+
+        // アイテム・宝物の生成
+        function spawnItem() {
+            const itemList = [
+                { emoji: '🎀', pts: 100, label: '+100', color: '#ec4899' },
+                { emoji: '🍰', pts: 150, label: '+150', color: '#f43f5e' },
+                { emoji: '🍓', pts: 100, label: '+100', color: '#e11d48' },
+                { emoji: '🍩', pts: 120, label: '+120', color: '#d97706' },
+                { emoji: '🍦', pts: 120, label: '+120', color: '#0284c7' },
+                { emoji: '💎', pts: 250, label: '+250', color: '#0ea5e9' },
+                { emoji: '👑', pts: 300, label: '+300', color: '#eab308' },
+                { emoji: '🌟', pts: 200, label: '+200', color: '#f59e0b' },
+                { emoji: '🎁', pts: 200, label: '+200', color: '#a855f7' },
+                { emoji: '🧸', pts: 180, label: '+180', color: '#ec4899' }
+            ];
+            const picked = itemList[Math.floor(Math.random() * itemList.length)];
+            const heights = [groundY - 56, groundY - 125, groundY - 185];
+            const y = heights[Math.floor(Math.random() * heights.length)];
+            items.push({
+                x: canvasWidth + 40,
+                y: y,
+                w: 48,
+                h: 48,
+                emoji: picked.emoji,
+                pts: picked.pts,
+                label: picked.label,
+                color: picked.color,
+                collected: false
+            });
+        }
+
+        // エンディング用の紙吹雪を生成
+        function spawnEndingConfetti(colors, count) {
+            const container = document.getElementById('endingConfetti');
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const size = 8 + Math.random() * 10;
+                piece.style.width = size + 'px';
+                piece.style.height = (size * (Math.random() > 0.5 ? 1.4 : 0.7)) + 'px';
+                piece.style.left = (Math.random() * 100) + '%';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
+                piece.style.animationDelay = (Math.random() * 2) + 's';
+                container.appendChild(piece);
+            }
+        }
+
+        // ゴール処理（点数に応じてエンディング変化）
+        function reachGoal() {
+            gameState = 'ending';
+            stopBGM();
+            playGoalSound();
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('controlBar').classList.add('hidden');
+
+            const endingScreen = document.getElementById('endingScreen');
+            endingScreen.classList.remove('hidden');
+
+            const finalPts = Math.max(0, Math.floor(score));
+            document.getElementById('finalScore').textContent = finalPts;
+            document.getElementById('finalItems').textContent = itemsCollected;
+            document.getElementById('finalHits').textContent = hitCount;
+
+            const badge = document.getElementById('endingBadge');
+            const title = document.getElementById('endingTitle');
+            const message = document.getElementById('endingMessage');
+            const rankEl = document.getElementById('finalRank');
+
+            let rank = 'B';
+            let bgClass = 'bg-gradient-to-b from-sky-200/95 via-pink-100/95 to-emerald-100/95';
+            let confettiColors = ['#38bdf8', '#f472b6', '#4ade80', '#fde047'];
+            let confettiCount = 24;
+
+            if (finalPts >= 2200) {
+                rank = 'S+';
+                badge.textContent = '👑 LEGEND GOAL!! でんせつのゴール！';
+                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 px-3 py-0.5 rounded-full mb-1.5 shadow-md';
+                title.textContent = 'パーフェクト大優勝！！';
+                message.innerHTML = '「舞ちゃん、すごすぎるよー！！<br>きょうは調布で最高のお祝いパーティーだ！！」';
+                bgClass = 'bg-gradient-to-b from-yellow-200/95 via-pink-200/95 to-purple-200/95';
+                confettiColors = ['#facc15', '#ec4899', '#a855f7', '#38bdf8', '#fb7185', '#ffffff'];
+                confettiCount = 60;
+            } else if (finalPts >= 1700) {
+                rank = 'S';
+                badge.textContent = '🌟 SUPER GOAL!! すーぱーゴール！';
+                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-gradient-to-r from-pink-500 to-rose-400 px-3 py-0.5 rounded-full mb-1.5 shadow';
+                title.textContent = '大せいこう！最高だよ！';
+                message.innerHTML = '「舞ちゃん、キラキラのゴールだね！<br>ごほうびのケーキを用意して待ってたよ！」';
+                bgClass = 'bg-gradient-to-b from-amber-100/95 via-pink-200/95 to-sky-100/95';
+                confettiColors = ['#ec4899', '#f59e0b', '#38bdf8', '#f43f5e', '#4ade80'];
+                confettiCount = 45;
+            } else if (finalPts >= 1200) {
+                rank = 'A';
+                badge.textContent = '🎉 HAPPY GOAL!! とうちゃく！';
+                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-pink-500 px-3 py-0.5 rounded-full mb-1.5 shadow';
+                title.textContent = 'すーさん家に ついたよ！';
+                message.innerHTML = '「舞ちゃん、おかえりー！よくがんばったね！<br>永福町から調布まで 無事とうちゃく！」';
+                bgClass = 'bg-gradient-to-b from-amber-100/95 via-pink-100/95 to-sky-100/95';
+                confettiCount = 32;
+            } else {
+                rank = 'B';
+                badge.textContent = '💪 FINISH!! おつかれさま！';
+                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-sky-500 px-3 py-0.5 rounded-full mb-1.5 shadow';
+                title.textContent = 'なんとか ついたよ〜！';
+                message.innerHTML = '「たいへんだったね！でも無事ついてよかった！<br>ゆっくり休んで、またちょうせんしてね！」';
+                confettiCount = 18;
+            }
+
+            endingScreen.className = `absolute inset-0 ${bgClass} flex flex-col items-center justify-center p-2 md:p-4 z-30 overflow-hidden`;
+            rankEl.textContent = rank;
+            spawnEndingConfetti(confettiColors, confettiCount);
+        }
+
+        // HUD更新
+        function updateHUD() {
+            document.getElementById('scoreDisplay').textContent = Math.max(0, Math.floor(score));
+            const remain = Math.max(0, TOTAL_KM * (1 - progress));
+            document.getElementById('distanceDisplay').textContent = remain.toFixed(2);
+            document.getElementById('progressBar').style.width = `${Math.min(100, progress * 100)}%`;
+
+            const nextStation = STATIONS[Math.min(currentStationIdx + 1, STATIONS.length - 1)];
+            document.getElementById('nextStationDisplay').textContent = `つぎは ${nextStation.name}`;
+        }
+
+        // 更新ループ
+        function update(dt) {
+            if (gameState !== 'playing') return;
+
+            const conf = DIFF_SETTINGS[difficulty];
+            const speed = conf.speed;
+
+            // 土管・階段に横からぶつかっているかチェック
+            let blockedByPipe = false;
+            for (const pl of platforms) {
+                if (pl.kind === 'pipe' || pl.kind === 'stair') {
+                    const nextX = pl.x - speed * dt;
+                    // 舞ちゃんが左側面に当たり、かつ足元が天面より下にある場合
+                    if (player.x + player.w > nextX + 4 &&
+                        player.x < pl.x + pl.w - 8 &&
+                        player.y + player.h > pl.y + 16) {
+                        blockedByPipe = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!blockedByPipe) {
+                worldDistance += speed * dt;
+                bgOffset = (bgOffset + speed * dt) % 120;
+                progress = Math.min(1.0, worldDistance / goalWorldDistance);
+            }
+
+            if (invulnTimer > 0) invulnTimer -= dt;
+
+            // 駅通過チェック
+            if (currentStationIdx < STATIONS.length - 2) {
+                const nextSt = STATIONS[currentStationIdx + 1];
+                if (progress >= nextSt.progress) {
+                    currentStationIdx++;
+                    showStationBanner(nextSt.name, "つうかポイント！");
+                }
+            }
+
+            // ゴール判定
+            if (progress >= 1.0) {
+                reachGoal();
+                return;
+            }
+
+            // プレイヤーのジャンプ物理（長押しで高く跳ぶ）
+            if (player.isJumping && isJumpPressed && player.jumpHoldTime < player.maxJumpHold) {
+                player.vy -= 1450 * dt;
+                player.jumpHoldTime += dt;
+            }
+            const gravity = 1850;
+            player.vy += gravity * dt;
+            player.y += player.vy * dt;
+
+            // 穴の上にいるか判定
+            let overHole = false;
+            const pCenter = player.x + player.w * 0.5;
+            for (const h of holes) {
+                if (pCenter > h.x + 8 && pCenter < h.x + h.w - 8) {
+                    overHole = true;
+                    if (player.y + player.h >= groundY + 12 && !h.hit) {
+                        h.hit = true;
+                        hitCount++;
+                        score = Math.max(0, score - conf.penalty);
+                        invulnTimer = 0.8;
+                        playHitSound();
+                        addFloatingText(player.x, player.y - 20, `-${conf.penalty}`, "#ef4444");
+                        // 穴に落ちたら軽く復帰ジャンプ
+                        player.y = groundY - player.h;
+                        player.vy = -420;
+                        player.isGrounded = false;
+                    }
+                }
+            }
+
+            // 地面との接地判定（穴の上でない場合）
+            if (!overHole && player.y + player.h >= groundY) {
+                player.y = groundY - player.h;
+                player.vy = 0;
+                player.isGrounded = true;
+                player.isJumping = false;
+                player.bobPhase += dt * 14;
+            } else if (overHole) {
+                player.isGrounded = false;
+            }
+
+            // プラットフォーム（土管・ブロック・階段・坂道）の上に乗る・下から叩く判定
+            platforms.forEach(pl => {
+                if (!blockedByPipe) {
+                    pl.x -= speed * dt;
+                }
+                // 叩かれたブロックの跳ね返りアニメーション
+                if (pl.kind === 'block' && pl.bumpY < 0) {
+                    pl.bumpY = Math.min(0, pl.bumpY + 120 * dt);
+                }
+                // 舞ちゃんの足元の横幅と重なっているか（ブロック・階段にも乗りやすくする）
+                if (player.x + player.w - 10 >= pl.x && player.x + 10 <= pl.x + pl.w) {
+                    let topY = pl.y;
+                    if (pl.kind === 'slope') {
+                        const pFootX = Math.max(pl.x, Math.min(pl.x + pl.w, player.x + player.w * 0.5));
+                        const t = (pFootX - pl.x) / pl.w;
+                        topY = groundY - t * pl.h;
+                    }
+                    // 上から乗る判定
+                    if (player.vy >= 0 && player.y + player.h >= topY - 10 && player.y + player.h <= topY + 30) {
+                        player.y = topY - player.h;
+                        player.vy = 0;
+                        player.isGrounded = true;
+                        player.isJumping = false;
+                        player.bobPhase += dt * 14;
+                    }
+                    // 下からハテナブロックに頭をぶつける（叩く）判定
+                    else if (pl.kind === 'block' && player.vy < 0 && player.y <= pl.y + pl.h && player.y >= pl.y + pl.h - 26) {
+                        player.y = pl.y + pl.h;
+                        player.vy = 80; // 頭をぶつけて下に跳ね返る
+                        player.isJumping = false;
+                        if (!pl.hit) {
+                            pl.hit = true;
+                            pl.bumpY = -12;
+                            score += 50;
+                            itemsCollected++;
+                            playCoinSound();
+                            addFloatingText(pl.x + pl.w / 2, pl.y - 10, '+50', '#f59e0b');
+                        } else {
+                            pl.bumpY = -6;
+                        }
+                    }
+                }
+            });
+            platforms = platforms.filter(pl => pl.x + pl.w > -80);
+
+            // 雲移動
+            for (const c of clouds) {
+                c.x -= c.speed * dt;
+                if (c.x < -120) c.x = canvasWidth + 100;
+            }
+
+            // スポーン管理（ゴール直前は出さない）
+            if (!blockedByPipe && progress < 0.93) {
+                spawnTimer -= dt;
+                if (spawnTimer <= 0) {
+                    spawnHazard();
+                    spawnTimer = conf.obstacleFreq * (0.75 + Math.random() * 0.6);
+                }
+                itemTimer -= dt;
+                if (itemTimer <= 0) {
+                    spawnItem();
+                    itemTimer = 0.9 + Math.random() * 0.8;
+                }
+            }
+
+            // 穴の移動
+            if (!blockedByPipe) {
+                holes.forEach(h => h.x -= speed * dt);
+            }
+            holes = holes.filter(h => h.x + h.w > -50);
+
+            // 障害物・敵の移動と当たり判定
+            obstacles.forEach(o => {
+                o.x -= ((blockedByPipe ? 0 : speed) + o.extraSpeed) * dt;
+                if (!o.hit && invulnTimer <= 0) {
+                    const pad = 10;
+                    if (player.x + pad < o.x + o.w - 4 &&
+                        player.x + player.w - pad > o.x + 4 &&
+                        player.y + pad < o.y + o.h - 4 &&
+                        player.y + player.h - pad > o.y + 4) {
+                        o.hit = true;
+                        hitCount++;
+                        score = Math.max(0, score - conf.penalty);
+                        invulnTimer = 0.7;
+                        playHitSound();
+                        addFloatingText(o.x, o.y - 20, `-${conf.penalty}`, "#ef4444");
+                    }
+                }
+            });
+            obstacles = obstacles.filter(o => o.x + o.w > -60);
+
+            // アイテムの移動と取得判定
+            items.forEach(it => {
+                if (!blockedByPipe) {
+                    it.x -= speed * dt;
+                }
+                if (!it.collected) {
+                    if (player.x < it.x + it.w &&
+                        player.x + player.w > it.x &&
+                        player.y < it.y + it.h &&
+                        player.y + player.h > it.y) {
+                        it.collected = true;
+                        itemsCollected++;
+                        score += it.pts;
+                        playCoinSound();
+                        addFloatingText(it.x, it.y - 10, it.label, it.color);
+                    }
+                }
+            });
+            items = items.filter(it => !it.collected && it.x + it.w > -40);
+
+            // 浮き文字更新
+            particles.forEach(p => {
+                p.y += p.vy * dt;
+                p.life -= dt * 1.4;
+            });
+            particles = particles.filter(p => p.life > 0);
+
+            updateHUD();
+        }
+
+        // 描画処理
+        function draw() {
+            // 現在の駅に応じた背景テーマ
+            const theme = STATIONS[Math.min(currentStationIdx, STATIONS.length - 1)];
+
+            // 空のグラデーション
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+            skyGrad.addColorStop(0, theme.skyTop);
+            skyGrad.addColorStop(0.6, theme.skyMid);
+            skyGrad.addColorStop(1, theme.skyBot);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // 雲
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            for (const c of clouds) {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 22 * c.scale, 0, Math.PI * 2);
+                ctx.arc(c.x + 20 * c.scale, c.y - 10 * c.scale, 26 * c.scale, 0, Math.PI * 2);
+                ctx.arc(c.x + 42 * c.scale, c.y, 20 * c.scale, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 遠くの街並みシルエット（東京・京王線沿線のイメージ）
+            ctx.fillStyle = theme.bldg;
+            const bldgCount = Math.ceil(canvasWidth / 90) + 2;
+            const bOffset = (worldDistance * 0.2) % 90;
+            for (let i = 0; i < bldgCount; i++) {
+                const bx = i * 90 - bOffset;
+                const bh = 60 + ((i * 37) % 70);
+                ctx.fillRect(bx, groundY - bh, 70, bh);
+            }
+
+            // 地面描画（穴を除外して描く）
+            ctx.fillStyle = theme.groundTop; // 草地
+            ctx.fillRect(0, groundY, canvasWidth, 16);
+            ctx.fillStyle = '#d97706'; // 土
+            ctx.fillRect(0, groundY + 16, canvasWidth, canvasHeight - groundY);
+
+            // レンガ風の模様
+            ctx.fillStyle = '#b45309';
+            for (let x = -bgOffset; x < canvasWidth + 60; x += 60) {
+                ctx.fillRect(x, groundY + 26, 28, 14);
+                ctx.fillRect(x + 30, groundY + 46, 28, 14);
+            }
+
+            // 穴の描画
+            for (const h of holes) {
+                ctx.fillStyle = '#1e1b4b';
+                ctx.fillRect(h.x, groundY, h.w, canvasHeight - groundY);
+                // 穴のフチ
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(h.x - 4, groundY, 6, 20);
+                ctx.fillRect(h.x + h.w - 2, groundY, 6, 20);
+            }
+
+            // 坂道・階段・土管・ブロックの描画
+            for (const pl of platforms) {
+                if (pl.kind === 'pipe') {
+                    ctx.fillStyle = '#22c55e';
+                    ctx.strokeStyle = '#14532d';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(pl.x + 4, pl.y + 18, pl.w - 8, pl.h - 18);
+                    ctx.strokeRect(pl.x + 4, pl.y + 18, pl.w - 8, pl.h - 18);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillRect(pl.x, pl.y, pl.w, 20);
+                    ctx.strokeRect(pl.x, pl.y, pl.w, 20);
+                } else if (pl.kind === 'block') {
+                    const drawY = pl.y + (pl.bumpY || 0);
+                    ctx.fillStyle = pl.hit ? '#a8a29e' : '#f59e0b';
+                    ctx.strokeStyle = pl.hit ? '#57534e' : '#78350f';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(pl.x, drawY, pl.w, pl.h);
+                    ctx.strokeRect(pl.x, drawY, pl.w, pl.h);
+                    if (!pl.hit) {
+                        ctx.fillStyle = '#fffbeb';
+                        ctx.font = 'bold 26px "M PLUS Rounded 1c", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('?', pl.x + pl.w / 2, drawY + pl.h / 2 + 2);
+                    }
+                } else if (pl.kind === 'stair') {
+                    ctx.fillStyle = '#a16207';
+                    ctx.strokeStyle = '#451a03';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+                    ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+                } else if (pl.kind === 'slope') {
+                    ctx.fillStyle = '#65a30d';
+                    ctx.strokeStyle = '#365314';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(pl.x, groundY);
+                    ctx.lineTo(pl.x + pl.w, groundY - pl.h);
+                    ctx.lineTo(pl.x + pl.w, groundY);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            // ゴール手前に派手なすーさん家＋すーさんが待っている演出
+            if (progress > 0.85) {
+                const goalX = player.x + (1.0 - progress) * goalWorldDistance;
+                // 紙吹雪エフェクト
+                const colors = ['#ec4899', '#38bdf8', '#facc15', '#4ade80', '#a855f7'];
+                for (let i = 0; i < 16; i++) {
+                    ctx.fillStyle = colors[i % colors.length];
+                    const cx = goalX - 60 + ((i * 29 + performance.now() * 0.08) % 240);
+                    const cy = groundY - 220 + ((i * 43 + performance.now() * 0.12) % 220);
+                    ctx.fillRect(cx, cy, 8, 8);
+                }
+                // 大きな家
+                ctx.font = '150px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('🏡', goalX + 70, groundY + 14);
+                // 旗とガーランド風看板
+                ctx.fillStyle = '#ec4899';
+                ctx.fillRect(goalX - 10, groundY - 195, 160, 38);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(goalX - 10, groundY - 195, 160, 38);
+                ctx.font = 'bold 20px "M PLUS Rounded 1c", sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('🎉 すーさん家 🎉', goalX + 70, groundY - 168);
+
+                // 手を振って待っているすーさん
+                // 手を振って待っているすーさん（添付画像再現SVG）
+                const wave = Math.sin(performance.now() * 0.01) * 6;
+                if (suImg.complete && suImg.naturalWidth > 0) {
+                    ctx.drawImage(suImg, goalX - 58, groundY - 82 + wave * 0.4, 76, 82);
+                }
+                ctx.font = 'bold 14px "M PLUS Rounded 1c", sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 3;
+                ctx.strokeText('おかえりー！', goalX - 20, groundY - 86 + wave * 0.4);
+                ctx.fillText('おかえりー！', goalX - 20, groundY - 86 + wave * 0.4);
+            }
+
+            // アイテム描画（大きくした）
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const it of items) {
+                ctx.font = '46px sans-serif';
+                const floatY = Math.sin(performance.now() * 0.006 + it.x) * 6;
+                ctx.fillText(it.emoji, it.x + it.w / 2, it.y + it.h / 2 + floatY);
+            }
+
+            // 障害物・敵描画（大きくした）
+            for (const o of obstacles) {
+                ctx.font = '52px sans-serif';
+                ctx.fillText(o.emoji, o.x + o.w / 2, o.y + o.h / 2);
+            }
+
+            // 舞ちゃん描画（右向きに反転）
+            const bob = player.isGrounded ? Math.sin(player.bobPhase) * 3 : 0;
+            ctx.save();
+            if (invulnTimer > 0 && Math.floor(invulnTimer * 15) % 2 === 0) {
+                ctx.globalAlpha = 0.5;
+            }
+            ctx.translate(player.x + player.w, player.y + bob);
+            ctx.scale(-1, 1);
+            if (maiImg.complete && maiImg.naturalWidth > 0) {
+                ctx.drawImage(maiImg, 0, 0, player.w, player.h);
+            }
+            ctx.restore();
+
+            // 浮き文字エフェクト
+            ctx.textAlign = 'center';
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.font = 'bold 20px "M PLUS Rounded 1c", sans-serif';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.strokeText(p.text, p.x, p.y);
+                ctx.fillStyle = p.color;
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.restore();
+            }
+        }
+
+        // メインループ
+        function gameLoop(timestamp) {
+            try {
+                const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+                lastTime = timestamp;
+                update(dt);
+                draw();
+            } catch (e) {
+                console.error(e);
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            initClouds();
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        });
+    </script>
+</body>
+</html>
