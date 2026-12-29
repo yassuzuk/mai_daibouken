@@ -6,1342 +6,1950 @@
     <title>舞ちゃんの大冒険 〜調布のすーさん家へ〜</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&family=Yomogi&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
+        html, body {
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
         }
         body {
             font-family: 'M PLUS Rounded 1c', sans-serif;
-            margin: 0;
-            padding: 0;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
             overflow: hidden;
             background: #fdf2f8;
-            touch-action: manipulation;
         }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
+        .font-pop { font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .game-btn {
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.18), 0 10px 20px rgba(0,0,0,0.12);
         }
-        .bubble-btn {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            box-shadow: 0 6px 0 rgba(0,0,0,0.18), 0 10px 20px rgba(0,0,0,0.15);
-        }
-        .bubble-btn:active, .bubble-btn.pressed {
+        .game-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 2px 0 rgba(0,0,0,0.18), 0 4px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.18), 0 4px 10px rgba(0,0,0,0.1);
         }
-        .title-float {
-            animation: float 2.8s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        .station-pop {
-            animation: popInOut 2.4s ease-in-out forwards;
-        }
-        @keyframes popInOut {
-            0% { opacity: 0; transform: translate(-50%, -20px) scale(0.8); }
-            15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
-            25% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-            80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -15px) scale(0.9); }
-        }
-        .score-float {
-            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
-        }
-        /* 京王線風の駅名標デザイン */
-        .keio-sign {
-            background: #ffffff;
-            border: 4px solid #dd0077;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        }
-        .keio-line-bar {
-            background: linear-gradient(90deg, #dd0077 0%, #dd0077 70%, #004098 70%, #004098 100%);
-        }
-        /* エンディング紙吹雪アニメーション */
-        @keyframes confettiFall {
-            0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.85; }
-        }
-        .confetti-piece {
-            position: absolute;
-            top: -20px;
-            border-radius: 2px;
-            animation: confettiFall linear infinite;
+        .btn-disabled {
+            opacity: 0.45;
+            filter: grayscale(0.7);
             pointer-events: none;
         }
-        /* エンディングキラキラ */
-        @keyframes sparklePulse {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
-            50% { transform: scale(1.25) rotate(15deg); opacity: 1; }
+        @keyframes pipeGlow {
+            0%, 100% {
+                box-shadow: 0 0 12px #10b981, 0 0 24px #fde047, 0 6px 0 #047857;
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 22px #34d399, 0 0 40px #facc15, 0 6px 0 #047857;
+                transform: scale(1.06);
+            }
         }
-        .sparkle-item {
-            animation: sparklePulse 1.8s ease-in-out infinite;
+        .pipe-ready-glow {
+            animation: pipeGlow 0.7s ease-in-out infinite;
+            background: linear-gradient(135deg, #10b981, #34d399, #facc15) !important;
+            color: #064e3b !important;
+            border-color: #fef08a !important;
+            opacity: 1 !important;
+            filter: none !important;
+            pointer-events: auto !important;
+        }
+        @keyframes fartGlow {
+            0%, 100% { box-shadow: 0 0 12px #fbbf24, 0 0 24px #f97316, 0 6px 0 #b45309; }
+            50% { box-shadow: 0 0 24px #fde047, 0 0 44px #ef4444, 0 6px 0 #b45309; }
+        }
+        .fart-max-glow {
+            animation: fartGlow 0.6s ease-in-out infinite;
+            background: linear-gradient(135deg, #fde047, #fb923c, #ef4444) !important;
+            color: #fff !important;
+        }
+        @keyframes petalFall {
+            0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.95; }
+            100% { transform: translateY(105vh) rotate(540deg) translateX(60px); opacity: 0.3; }
+        }
+        .petal {
+            position: absolute;
+            border-radius: 150% 0 150% 0;
+            animation: petalFall linear infinite;
+        }
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .bonus-banner-bg {
+            background: linear-gradient(90deg, #ff5e7e, #ffbe0b, #38bdf8, #a78bfa, #ff5e7e);
+            background-size: 300% 300%;
+            animation: rainbowShift 2s linear infinite;
+        }
+        /* 記念スクショ風フレーム */
+        .photo-card-frame {
+            background: linear-gradient(145deg, #ffffff 0%, #fff1f2 50%, #fef9c3 100%);
+            box-shadow: 0 0 0 4px #fde047, 0 0 0 8px #f472b6, 0 20px 35px rgba(0,0,0,0.28);
         }
     </style>
 </head>
-<body class="w-screen h-screen flex flex-col items-center justify-center bg-gradient-to-b from-pink-100 via-sky-100 to-pink-50">
+<body class="h-[100dvh] w-screen flex flex-col justify-between bg-pink-50 overflow-hidden">
 
-    <!-- ゲーム全体コンテナ -->
-    <div id="gameContainer" class="relative w-full h-full max-w-5xl max-h-[720px] md:rounded-3xl md:shadow-2xl overflow-hidden bg-sky-200 border-0 md:border-4 border-white flex flex-col">
-        
-        <!-- キャンバスエリア -->
-        <div class="relative flex-1 w-full overflow-hidden">
-            <canvas id="gameCanvas"></canvas>
+    <!-- ゲームメインエリア -->
+    <div id="gameContainer" class="relative w-full flex-1 min-h-0 overflow-hidden bg-sky-100">
+        <canvas id="gameCanvas" class="block w-full h-full"></canvas>
 
-            <!-- プレイ中 HUD -->
-            <div id="hud" class="hidden absolute top-0 left-0 right-0 p-3 md:p-4 pointer-events-none flex flex-col gap-2">
-                <div class="flex justify-between items-start gap-2">
-                    <!-- スコア＆駅表示 -->
-                    <div class="flex flex-col gap-1.5">
-                        <div class="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-2xl shadow-md border-2 border-pink-300 flex items-center gap-2">
-                            <span class="text-pink-500 font-extrabold text-xs md:text-sm">SCORE</span>
-                            <span id="scoreDisplay" class="text-xl md:text-2xl font-extrabold text-gray-800 tabular-nums">1000</span>
-                        </div>
-                        <div class="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full shadow border border-sky-300 flex items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-pink-600"></span>
-                            <span id="nextStationDisplay" class="text-xs md:text-sm font-bold text-gray-700">つぎは 明大前</span>
-                        </div>
+        <!-- HUD（プレイ中） -->
+        <div id="hud" class="hidden absolute top-0 inset-x-0 p-2 md:p-3 z-20 pointer-events-none">
+            <div class="flex items-start justify-between gap-2 max-w-4xl mx-auto">
+                <div class="flex flex-col gap-1.5">
+                    <div class="bg-white/90 backdrop-blur border-2 border-pink-300 rounded-2xl px-3 py-1 shadow flex items-center gap-2">
+                        <span id="stageBadge" class="text-xs font-black bg-pink-500 text-white px-2 py-0.5 rounded-full">往路</span>
+                        <span id="heartsDisplay" class="text-base md:text-lg tracking-wider">❤️❤️❤️</span>
+                        <span id="weatherBadge" class="text-sm">☀️</span>
                     </div>
-
-                    <!-- 残り距離 -->
-                    <div class="bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-2xl shadow-md border-2 border-sky-400 text-right">
-                        <div class="text-[10px] md:text-xs font-bold text-sky-600 leading-tight">調布まで のこり</div>
-                        <div class="flex items-baseline justify-end gap-1">
-                            <span id="distanceDisplay" class="text-xl md:text-2xl font-extrabold text-sky-700 tabular-nums">9.50</span>
-                            <span class="text-xs md:text-sm font-bold text-sky-600">km</span>
-                        </div>
+                    <div class="flex gap-1.5 flex-wrap">
+                        <div id="comboBadge" class="hidden bg-amber-400 text-amber-950 font-black text-xs px-2.5 py-0.5 rounded-full shadow border border-white">🔥 0コンボ</div>
+                        <div id="magnetBadge" class="hidden bg-red-500 text-white font-black text-xs px-2.5 py-0.5 rounded-full shadow border border-white animate-pulse">🧲 マグネットON</div>
+                        <div id="starBadge" class="hidden bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 text-white font-black text-xs px-2.5 py-0.5 rounded-full shadow border border-white animate-pulse">🌟 むてき!</div>
+                        <div id="feverBadge" class="hidden bg-fuchsia-600 text-yellow-200 font-black text-xs px-2.5 py-0.5 rounded-full shadow border border-yellow-300 animate-bounce">🌈 FEVER!</div>
+                    </div>
+                    <!-- オシャレアイテムコレクション枠 -->
+                    <div id="fashionCollectionBox" class="bg-white/90 backdrop-blur border-2 border-fuchsia-300 rounded-2xl px-2.5 py-1 shadow flex items-center gap-1.5 w-fit">
+                        <span class="text-[10px] font-black text-fuchsia-600 mr-0.5">✨</span>
+                        <span id="col-lip" class="text-sm opacity-30 grayscale transition-all duration-300">💄</span>
+                        <span id="col-dress" class="text-sm opacity-30 grayscale transition-all duration-300">👗</span>
+                        <span id="col-heel" class="text-sm opacity-30 grayscale transition-all duration-300">👠</span>
+                        <span id="col-nail" class="text-sm opacity-30 grayscale transition-all duration-300">💅</span>
+                        <span id="colDoneBadge" class="hidden text-[10px] font-black bg-gradient-to-r from-yellow-400 to-pink-500 text-white px-1.5 py-0.5 rounded-full ml-0.5 animate-pulse">👑コンプ!</span>
                     </div>
                 </div>
-
-                <!-- 路線図プログレスバー -->
-                <div class="w-full max-w-md mx-auto bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-full shadow border border-pink-200 mt-1">
-                    <div class="relative w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
-                        <div id="progressBar" class="h-full bg-gradient-to-r from-pink-500 via-purple-400 to-sky-500 rounded-full" style="width: 0%"></div>
+                <div class="flex items-start gap-1.5">
+                    <div class="bg-white/90 backdrop-blur border-2 border-amber-300 rounded-2xl px-3 py-1 shadow text-right">
+                        <div class="text-[10px] font-bold text-slate-500 leading-none">SCORE</div>
+                        <div id="scoreText" class="text-lg md:text-xl font-black text-slate-800 leading-tight">0</div>
+                        <div id="distText" class="text-[11px] font-bold text-pink-600 leading-none">あと 10.0km</div>
                     </div>
-                    <div class="flex justify-between text-[9px] md:text-[10px] font-bold text-gray-600 mt-1 px-0.5">
-                        <span>永福町</span>
-                        <span>明大前</span>
-                        <span>桜上水</span>
-                        <span>千歳烏山</span>
-                        <span class="text-pink-600">調布</span>
-                    </div>
+                    <button id="muteBtn" class="pointer-events-auto bg-white/90 hover:bg-white border-2 border-pink-300 rounded-2xl px-2.5 py-2 shadow text-slate-700 font-black text-sm leading-none active:scale-95 transition" title="おとのオン/オフ">🔊</button>
+                    <button id="pauseBtn" class="pointer-events-auto bg-white/90 hover:bg-white border-2 border-slate-300 rounded-2xl px-2.5 py-2 shadow text-slate-700 font-black text-sm leading-none active:scale-95 transition" title="いちじていし">⏸</button>
                 </div>
             </div>
-
-            <!-- 駅通過ポップアップ -->
-            <div id="stationBanner" class="hidden absolute top-24 left-1/2 pointer-events-none z-20">
-                <div class="keio-sign rounded-xl overflow-hidden min-w-[200px] text-center">
-                    <div class="px-5 py-2">
-                        <div id="stationBannerSub" class="text-[10px] font-bold text-pink-600">つうかポイント！</div>
-                        <div id="stationBannerName" class="text-2xl font-extrabold text-gray-800 tracking-wider">明大前</div>
-                    </div>
-                    <div class="keio-line-bar h-2 w-full"></div>
+            <!-- 進行プログレスバー -->
+            <div class="max-w-4xl mx-auto mt-1.5 px-1">
+                <div class="relative w-full h-3 bg-white/80 rounded-full border border-pink-300 overflow-hidden shadow-inner">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-pink-400 via-rose-500 to-amber-400 transition-all duration-100" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-slate-700 mt-0.5 px-1 drop-shadow-sm">
+                    <span id="progStart">舞ちゃん家</span>
+                    <span id="progEnd">調布・すーさん家</span>
                 </div>
             </div>
+        </div>
 
-            <!-- タイトル画面オーバーレイ -->
-            <div id="titleScreen" class="absolute inset-0 bg-gradient-to-b from-sky-300/90 via-pink-100/90 to-pink-200/95 flex flex-col items-center justify-center p-4 z-30">
-                <div class="flex flex-col items-center max-w-lg w-full text-center">
-                    <div class="inline-block bg-white/90 text-pink-600 text-xs md:text-sm font-extrabold px-4 py-1 rounded-full shadow mb-2 border border-pink-200">
-                        永福町 → 調布 すーさん家
-                    </div>
-                    <h1 class="text-3xl md:text-5xl font-extrabold text-pink-600 score-float leading-tight mb-2">
-                        舞ちゃんの大冒険
-                    </h1>
-                    <p class="text-sm md:text-base font-bold text-sky-800 mb-3">
-                        〜ジャンプで進め！すーさん家へGO！〜
-                    </p>
+        <!-- ボーナスステージバナー -->
+        <div id="bonusBanner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+            <div class="bonus-banner-bg border-4 border-white rounded-full px-6 py-1.5 shadow-xl text-center whitespace-nowrap">
+                <div class="text-sm font-black text-white drop-shadow">🎁 ボーナスステージ！</div>
+                <div id="bonusCountdown" class="text-lg font-black text-yellow-200 leading-none drop-shadow">のこり 8.0秒</div>
+            </div>
+        </div>
 
-                    <!-- 舞ちゃんSVGイラスト（タイトル用） -->
-                    <div id="titleMaiIcon" class="w-28 h-28 md:w-36 md:h-36 title-float mb-3 drop-shadow-lg"></div>
+        <!-- オシャレコンプお祝いバナー -->
+        <div id="fashionCompleteBanner" class="hidden absolute inset-0 z-30 pointer-events-none flex items-center justify-center">
+            <div class="bonus-banner-bg border-4 border-yellow-200 rounded-3xl px-7 py-4 shadow-2xl text-center animate-bounce">
+                <div class="text-3xl mb-1">💄👗👠💅</div>
+                <div class="text-xl md:text-2xl font-black text-white drop-shadow">オシャレコンプリート!!</div>
+                <div class="text-2xl md:text-3xl font-black text-yellow-200 drop-shadow mt-0.5">🎉 +10000点!! 🎉</div>
+            </div>
+        </div>
+        <!-- コンプリートフラッシュ -->
+        <div id="fashionFlash" class="hidden absolute inset-0 z-20 pointer-events-none bg-gradient-to-r from-pink-400/50 via-yellow-300/60 to-fuchsia-400/50"></div>
 
-                    <!-- 難易度選択 -->
-                    <div class="bg-white/85 backdrop-blur-sm p-3 rounded-2xl shadow-lg border-2 border-white w-full max-w-xs mb-4">
-                        <div class="text-xs font-extrabold text-gray-600 mb-2">なんいどを えらんでね</div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button onclick="selectDifficulty('easy')" id="diff-easy" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-white text-gray-700 border-gray-200">
-                                やさしい
-                            </button>
-                            <button onclick="selectDifficulty('normal')" id="diff-normal" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-pink-500 text-white border-pink-600 shadow">
-                                ふつう
-                            </button>
-                            <button onclick="selectDifficulty('hard')" id="diff-hard" class="diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-white text-gray-700 border-gray-200">
-                                むずかしい
-                            </button>
-                        </div>
-                    </div>
+        <!-- 駅通過バナー（ご当地ミニメッセージ大きめ表示） -->
+        <div id="stationBanner" class="hidden absolute top-36 md:top-40 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[92%] max-w-md flex flex-col items-center gap-1.5">
+            <div class="bg-white/95 border-4 border-pink-500 rounded-full px-5 py-1.5 shadow-xl flex items-center gap-2 whitespace-nowrap animate-bounce">
+                <span class="text-xl">🚃</span>
+                <span id="stationNameText" class="text-lg md:text-2xl font-black text-pink-600 whitespace-nowrap">明大前</span>
+                <span class="text-xs font-bold text-slate-500 whitespace-nowrap">つうか！</span>
+            </div>
+            <div id="stationTipText" class="bg-amber-100/95 border-4 border-amber-400 rounded-2xl px-4 py-1.5 shadow-lg text-center text-sm md:text-base font-black text-amber-900 leading-snug">
+                🎓 乗り換えでにぎやかな街！
+            </div>
+        </div>
 
-                    <!-- スタートボタン -->
-                    <button id="startBtn" onclick="startGame()" class="bubble-btn w-full max-w-xs py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-400 text-white text-xl md:text-2xl font-extrabold border-4 border-white tracking-wider">
-                        しゅっぱつ！
+        <!-- 一時停止（Pause）モーダル -->
+        <div id="pauseModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white border-4 border-pink-400 rounded-3xl p-6 w-full max-w-xs shadow-2xl text-center">
+                <div class="text-3xl mb-1">⏸</div>
+                <h2 class="text-xl font-black text-pink-600 mb-4">いちじていし</h2>
+                <div class="flex flex-col gap-2.5">
+                    <button id="resumeBtn" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black border-2 border-pink-200">
+                        ▶ つづける
                     </button>
-
-                    <!-- 説明・仕様ボタン -->
-                    <button id="helpBtn" onclick="toggleHelp(true)" class="mt-3 bubble-btn px-5 py-2 rounded-full bg-white/95 text-sky-700 text-sm font-extrabold border-2 border-sky-300 flex items-center gap-1.5">
-                        <span>📖</span><span>あそびかた・仕様</span>
+                    <button id="pauseMuteBtn" class="game-btn w-full py-2.5 rounded-2xl bg-amber-100 text-amber-900 font-black border-2 border-amber-300">
+                        🔊 おと：オン
+                    </button>
+                    <button id="pauseTitleBtn" class="game-btn w-full py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-black border-2 border-slate-300">
+                        🏠 タイトルへもどる
                     </button>
                 </div>
             </div>
+        </div>
 
-            <!-- 説明・仕様モーダル -->
-            <div id="helpModal" class="hidden absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-40">
-                <div class="bg-white rounded-3xl shadow-2xl border-4 border-pink-300 p-5 max-w-md w-full text-left max-h-[85vh] overflow-y-auto">
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-pink-100">
-                        <h3 class="text-lg md:text-xl font-extrabold text-pink-600">📖 あそびかた・仕様</h3>
-                        <button onclick="toggleHelp(false)" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-extrabold flex items-center justify-center">✕</button>
+        <!-- タイトル画面 -->
+        <div id="titleScreen" class="absolute inset-0 z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-sky-200 via-pink-100 to-amber-100 overflow-y-auto">
+            <div class="bg-white/95 backdrop-blur border-4 border-pink-400 rounded-3xl p-4 md:p-6 shadow-2xl w-full max-w-md text-center my-auto">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="inline-block bg-pink-500 text-white text-[11px] font-black px-3 py-1 rounded-full">京王線ラン＆アクション</div>
+                    <div class="flex items-center gap-1.5">
+                        <div class="inline-flex items-center gap-1 bg-amber-100 border-2 border-amber-400 text-amber-800 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">
+                            <span>👑</span>
+                            <span id="titleHighScore">0</span>
+                        </div>
+                        <button id="titleMuteBtn" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-full px-2 py-0.5 text-xs font-black">🔊</button>
                     </div>
-                    <div class="space-y-3 text-xs md:text-sm font-bold text-gray-700 leading-relaxed">
-                        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200">
-                            <div class="text-sky-700 font-extrabold mb-1">🎯 ストーリー</div>
-                            舞ちゃんが<strong>永福町</strong>をスタートし、<strong>明大前 → 桜上水 → 千歳烏山</strong>を通過して、約30秒で<strong>調布のすーさん家</strong>を目指します！
-                        </div>
-                        <div class="bg-pink-50 p-3 rounded-2xl border border-pink-200">
-                            <div class="text-pink-600 font-extrabold mb-1">🎮 そうさ方法</div>
-                            画面下の大きな<strong>「ジャンプ」ボタン</strong>だけ！（PCはスペースキー）<br>
-                            <strong>長押し</strong>する長さでジャンプの高さを調整できます。
-                        </div>
-                        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
-                            <div class="text-amber-700 font-extrabold mb-1">🧱 ステージのギミック</div>
-                            ・<strong>土管・階段</strong>：上から乗れるよ！横にぶつかると止まってしまうのでジャンプで越えよう！<br>
-                            ・<strong>坂道</strong>：そのまま走って登れるよ！<br>
-                            ・<strong>ハテナブロック（?）</strong>：上に乗ることも、<strong>下からジャンプで叩いて+50点</strong>もらうこともできるよ！<br>
-                            ・<strong>敵・障害物・穴</strong>：炎（🔥）・お化け（👻）・爆弾（💣）・穴などに当たると減点！<br>
-                            ・<strong>アイテム（🎀🍰🍓💎👑など）</strong>：取ると大きく加点！<br>
-                            ・駅を通過するたびに背景の空や景色が変わるよ！
-                        </div>
-                        <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200">
-                            <div class="text-purple-700 font-extrabold mb-1">🏆 エンディング分岐</div>
-                            ゴール時のスコアに応じて、<strong>S+（2200点〜）・S（1700点〜）・A（1200点〜）・B</strong>の4段階ですーさんのセリフや演出、紙吹雪の量が変化するよ！
-                        </div>
-                    </div>
-                    <button onclick="toggleHelp(false)" class="mt-4 w-full py-2.5 rounded-full bg-pink-500 text-white font-extrabold border-2 border-white shadow">
-                        とじる
-                    </button>
                 </div>
-            </div>
-            <!-- エンディング画面オーバーレイ -->
-            <div id="endingScreen" class="hidden absolute inset-0 bg-gradient-to-b from-amber-100/95 via-pink-100/95 to-sky-100/95 flex flex-col items-center justify-center p-2 md:p-4 z-30 overflow-hidden">
-                <!-- 紙吹雪コンテナ -->
-                <div id="endingConfetti" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-                <div class="relative z-10 flex flex-col items-center justify-center w-full max-w-md my-auto">
-                    <!-- 枠の上に出した舞ちゃん＆すーさん -->
-                    <div class="flex items-end justify-center gap-4 mb-1 relative z-20 shrink-0">
-                        <span class="sparkle-item text-2xl md:text-3xl mb-4">✨</span>
-                        <div class="flex flex-col items-center">
-                            <div class="text-[10px] font-extrabold text-pink-600 bg-white/95 px-2.5 py-0.5 rounded-full shadow border border-pink-200 mb-0.5">舞ちゃん</div>
-                            <div id="endingMaiIcon" class="w-20 h-20 md:w-24 md:h-24 title-float drop-shadow-lg" style="transform: scaleX(-1);"></div>
-                        </div>
-                        <div class="flex flex-col items-center">
-                            <div class="text-[10px] font-extrabold text-gray-700 bg-white/95 px-2.5 py-0.5 rounded-full shadow border border-gray-300 mb-0.5">すーさん</div>
-                            <div id="endingSuIcon" class="w-20 h-20 md:w-24 md:h-24 title-float drop-shadow-lg" style="animation-delay: -1.2s;"></div>
-                        </div>
-                        <span class="sparkle-item text-2xl md:text-3xl mb-4" style="animation-delay: -0.9s;">🎉</span>
+                <h1 class="text-2xl md:text-3xl font-black text-pink-600 leading-tight">舞ちゃんの大冒険</h1>
+                <p class="text-sm font-bold text-slate-600 mt-0.5">〜調布のすーさん家へ〜</p>
+
+                <!-- 冒険と電車のイメージ -->
+                <div class="relative mt-3 mb-3 rounded-2xl overflow-hidden border-2 border-sky-300 bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100 h-24 shadow-inner">
+                    <div class="absolute top-2 right-4 w-7 h-7 rounded-full bg-yellow-300 shadow"></div>
+                    <div class="absolute top-3 left-5 w-10 h-3 rounded-full bg-white/90"></div>
+                    <div class="absolute top-2 left-8 w-5 h-5 rounded-full bg-white/90"></div>
+                    <div class="absolute bottom-2 inset-x-0 h-2 bg-slate-600"></div>
+                    <div class="absolute bottom-2 inset-x-0 border-t-2 border-dashed border-amber-300"></div>
+                    <div class="absolute bottom-3.5 left-1/2 -translate-x-1/2 flex items-center bg-slate-100 border-2 border-pink-600 rounded-md px-1.5 py-1 shadow-md">
+                        <div class="w-4 h-3 bg-sky-300 rounded-sm mr-1"></div>
+                        <div class="w-4 h-3 bg-sky-300 rounded-sm mr-1"></div>
+                        <div class="w-4 h-3 bg-sky-300 rounded-sm mr-1"></div>
+                        <div class="w-4 h-3 bg-sky-300 rounded-sm"></div>
+                        <div class="absolute -bottom-1 left-2 w-2.5 h-2.5 rounded-full bg-slate-800"></div>
+                        <div class="absolute -bottom-1 right-2 w-2.5 h-2.5 rounded-full bg-slate-800"></div>
                     </div>
+                    <div id="titleMaiPreview" class="absolute bottom-3 left-4 w-12 h-12"></div>
+                    <div class="absolute bottom-11 left-1/2 -translate-x-1/2 text-base animate-pulse">💖</div>
+                    <div id="titleSuPreview" class="absolute bottom-3 right-4 w-12 h-12"></div>
+                </div>
 
-                    <!-- スコア・メッセージ枠 -->
-                    <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border-4 border-pink-300 p-3 md:p-5 w-full text-center flex flex-col items-center">
-                        <div id="endingBadge" class="text-[10px] md:text-xs font-extrabold text-white bg-pink-500 px-3 py-0.5 rounded-full mb-1 shadow shrink-0">
-                            GOAL!! とうちゃく！
-                        </div>
-                        <h2 id="endingTitle" class="text-lg md:text-2xl font-extrabold text-gray-800 mb-1 shrink-0">
-                            すーさん家に ついたよ！
-                        </h2>
-                        <p id="endingMessage" class="text-[11px] md:text-sm font-bold text-gray-600 mb-2 leading-snug shrink-0">
-                            「舞ちゃん、おかえりー！よくがんばったね！」<br>
-                            永福町から調布まで 無事とうちゃく！
-                        </p>
+                <!-- 着せ替え選択 -->
+                <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2 mb-2.5">
+                    <div class="text-xs font-black text-pink-700 mb-1.5">🎀 舞ちゃんの着せ替え</div>
+                    <div class="flex justify-center gap-2">
+                        <button data-outfit="pink" class="outfit-btn flex-1 py-1.5 rounded-xl text-xs font-black border-2 transition-all">✓ ピンク</button>
+                        <button data-outfit="blue" class="outfit-btn flex-1 py-1.5 rounded-xl text-xs font-black border-2 transition-all">水色</button>
+                        <button data-outfit="gold" class="outfit-btn flex-1 py-1.5 rounded-xl text-xs font-black border-2 transition-all">ゴールド</button>
+                        <button data-outfit="night" class="outfit-btn flex-1 py-1.5 rounded-xl text-xs font-black border-2 transition-all">夜空</button>
+                    </div>
+                </div>
 
-                        <div class="w-full bg-pink-50 rounded-2xl p-2 border-2 border-pink-200 mb-2.5 grid grid-cols-2 gap-1 shrink-0">
-                            <div>
-                                <div class="text-[10px] font-bold text-pink-500">最終スコア</div>
-                                <div id="finalScore" class="text-lg md:text-2xl font-extrabold text-gray-800">1250</div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] font-bold text-sky-600">ランク</div>
-                                <div id="finalRank" class="text-lg md:text-2xl font-extrabold text-amber-500">S</div>
-                            </div>
-                            <div class="col-span-2 flex justify-center gap-4 text-[10px] md:text-[11px] font-bold text-gray-600 pt-1 border-t border-pink-200">
-                                <span>💎 たからもの: <span id="finalItems">0</span></span>
-                                <span>💦 ダメージ: <span id="finalHits">0</span></span>
-                            </div>
-                        </div>
+                <!-- むずかしさ選択 -->
+                <div class="flex justify-center gap-2 mb-3 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                    <button data-diff="easy" class="diff-btn flex-1 py-2 rounded-xl text-xs font-black border-2 transition-all">やさしい</button>
+                    <button data-diff="normal" class="diff-btn flex-1 py-2 rounded-xl text-xs font-black border-2 transition-all">✓ ふつう</button>
+                    <button data-diff="hard" class="diff-btn flex-1 py-2 rounded-xl text-xs font-black border-2 transition-all">むずかしい</button>
+                </div>
 
-                        <div class="flex gap-2 w-full shrink-0">
-                            <button onclick="backToTitle()" class="bubble-btn flex-1 py-2 rounded-full bg-sky-400 text-white text-xs md:text-sm font-extrabold border-2 border-white">
-                                タイトルへ
-                            </button>
-                            <button onclick="startGame()" class="bubble-btn flex-1 py-2 rounded-full bg-pink-500 text-white text-xs md:text-sm font-extrabold border-2 border-white">
-                                もういちど！
-                            </button>
-                        </div>
+                <div class="flex flex-col gap-2">
+                    <button id="startBtn" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-lg font-black border-2 border-pink-200">
+                        ▶ 冒険をはじめる！
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="manualOpenBtn" class="game-btn py-2 rounded-2xl bg-sky-100 text-sky-800 text-xs font-black border-2 border-sky-300">
+                            📖 説明書・仕様書
+                        </button>
+                        <button id="trophyOpenBtn" class="game-btn py-2 rounded-2xl bg-amber-100 text-amber-800 text-xs font-black border-2 border-amber-300">
+                            🏆 しょうごう
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 下部コントロールバー（ジャンプボタンのみ・幅広） -->
-        <div id="controlBar" class="hidden w-full bg-gradient-to-r from-pink-200 via-white to-sky-200 py-3 px-2 sm:px-4 flex justify-center items-center border-t-4 border-white shadow-inner">
-            <button id="jumpBtn" class="bubble-btn w-full py-4 sm:py-5 rounded-full bg-gradient-to-b from-pink-400 to-pink-600 text-white text-xl md:text-3xl font-extrabold border-4 border-white tracking-widest flex items-center justify-center gap-3 cursor-pointer">
-                <span>▲</span>
-                <span>ジャンプ（ながおしで たかく！）</span>
-                <span>▲</span>
+        <!-- 説明書・仕様書モーダル -->
+        <div id="manualModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white border-4 border-sky-400 rounded-3xl p-5 w-full max-w-sm shadow-2xl">
+                <h2 class="text-xl font-black text-sky-600 text-center mb-3">📖 説明書・仕様書</h2>
+                <div class="text-left text-xs font-bold text-slate-700 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <div class="bg-pink-50 border border-pink-200 rounded-xl p-2.5">
+                        <div class="text-pink-600 font-black mb-1">🎮 操作方法</div>
+                        <p>・<b>ジャンプ</b>：ボタン（長押しで高く！2段可）/ Space・↑</p>
+                        <p>・<b>土管</b>：★ボーナス土管の近くで押す（2連打で+1000点）/ ↓</p>
+                        <p>・<b>オナラ</b>：🍠で貯めて敵・中ボスを撃退（最大3ストック）/ F</p>
+                        <p>・<b>おとのオン/オフ</b>：🔊/🔇ボタン（タイトル・HUD・Pause）</p>
+                        <p>・<b>一時停止</b>：右上の⏸ボタン / P</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                        <div class="text-amber-700 font-black mb-1">✨ アイテム＆ギミック仕様</div>
+                        <p>・<b>🍠 焼き芋</b>：1本でオナラ+1（上限3）</p>
+                        <p>・<b>? ブロック</b>：💄👗👠💅（4種コンプで<b>+10000点</b>！）＋ <b>🌟 無敵の星</b> / <b>🧲 マグネット</b></p>
+                        <p>・<b>🌟 無敵の星</b>：5秒間むてき！（?ブロックから出現）</p>
+                        <p>・<b>🧲 マグネット</b>：6秒間アイテム自動回収（?ブロックから出現）</p>
+                        <p>・<b>🟢 土管</b>：往復それぞれ2回までボーナスへ（得点は1/10）</p>
+                        <p>・<b>🚃 電車</b>：屋根の上は安全、正面衝突は-300点</p>
+                        <p>・<b>駅のご当地メッセージ</b>：通過時に大きめバナーで表示！</p>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                        <div class="text-sky-700 font-black mb-1">🏁 ランク＆ステージ</div>
+                        <p>・<b>ランク基準</b>：SS（100000点〜）/ S+（90000点〜）/ S（80000点〜）/ A（70000点〜）/ B</p>
+                        <p>・<b>ノーダメージボーナス</b>：無傷クリアで <b>+10000点</b>！</p>
+                        <p>・<b>往路</b>：舞ちゃん家 → 調布・すーさん家（10km・永福町〜明大前〜調布）</p>
+                        <p>・<b>復路</b>：すーさん家 → 舞ちゃんタワー（10km・すーさんが2回守る！）</p>
+                        <p>・クリア画面は<b>記念スクショ風のお祝いカード</b>で表示！</p>
+                    </div>
+                </div>
+                <button id="manualCloseBtn" class="game-btn mt-4 w-full py-2.5 rounded-2xl bg-sky-500 text-white font-black">とじる</button>
+            </div>
+        </div>
+
+        <!-- 称号モーダル -->
+        <div id="trophyModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white border-4 border-amber-400 rounded-3xl p-5 w-full max-w-sm shadow-2xl">
+                <h2 class="text-xl font-black text-amber-600 text-center mb-3">🏆 思い出アルバム</h2>
+                <div id="trophyList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1"></div>
+                <button id="trophyCloseBtn" class="game-btn mt-4 w-full py-2.5 rounded-2xl bg-slate-200 text-slate-800 font-black">とじる</button>
+            </div>
+        </div>
+
+        <!-- エンディング（ゴール）画面：記念スクショ風カード -->
+        <div id="endingScreen" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center p-3 overflow-hidden">
+            <div id="endingMansionWrap" class="hidden absolute inset-x-0 bottom-0 z-10 flex justify-center pointer-events-none"></div>
+            <div id="endingConfetti" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+            <div class="relative z-30 photo-card-frame rounded-3xl p-4 w-full max-w-sm text-center">
+                <!-- カード上部の記念スタンプ -->
+                <div class="flex items-center justify-between text-[10px] font-black text-pink-500 mb-1 px-1">
+                    <span id="endPhotoDate">📸 2026/12/29</span>
+                    <span id="endBadge" class="bg-amber-400 text-white px-2.5 py-0.5 rounded-full shadow-sm">STAGE 1 CLEAR!</span>
+                    <span id="endDiffTag" class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">ふつう</span>
+                </div>
+                <h2 id="endTitle" class="text-xl font-black text-pink-600 leading-tight">調布・すーさん家に とうちゃく！</h2>
+
+                <div class="flex items-center justify-center gap-4 my-2.5 bg-white/80 rounded-2xl py-2 border-2 border-dashed border-pink-300">
+                    <div id="endMaiWrap" class="w-14 h-14"></div>
+                    <span class="text-2xl animate-pulse">💖</span>
+                    <div id="endSuWrap" class="w-14 h-14"></div>
+                </div>
+
+                <div class="bg-white/90 border-2 border-pink-200 rounded-2xl py-2 px-3 mb-2">
+                    <div class="text-[10px] font-bold text-slate-500">TOTAL SCORE</div>
+                    <div id="endScore" class="text-4xl font-black text-slate-800 leading-none">0</div>
+                    <div id="endRank" class="text-sm font-black text-amber-600 mt-0.5">ランク A</div>
+                    <div id="endTrophyTag" class="text-[11px] font-black text-pink-500 mt-0.5"></div>
+                </div>
+
+                <div class="bg-sky-50/95 border-2 border-sky-200 rounded-2xl p-2 mb-3">
+                    <div id="endItemsSummary" class="text-xs font-black text-sky-700 mb-1">💎 たからもの：0個</div>
+                    <div id="endItemBreakdown" class="flex flex-wrap justify-center gap-1 text-[11px] font-bold"></div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <button id="nextStageBtn" class="game-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black border-2 border-indigo-200">
+                        🏠 復路へ出発！（左へ進むよ）←
+                    </button>
+                    <button id="backToTitleBtn" class="game-btn w-full py-2 rounded-2xl bg-slate-100 text-slate-700 font-black border-2 border-slate-300 text-sm">
+                        🏠 タイトルへもどる
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下部操作ボタン -->
+    <div id="controls" class="shrink-0 bg-white border-t-4 border-pink-200 px-3 py-2.5 z-30" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2.5">
+            <button id="jumpBtn" class="game-btn flex-1 py-3 rounded-3xl bg-gradient-to-b from-pink-400 to-rose-500 text-white border-4 border-white flex flex-col items-center justify-center">
+                <span class="text-lg font-black leading-none">▲ ジャンプ ▲</span>
+                <span class="text-[10px] font-bold opacity-90 mt-0.5">ながおしで たかく！</span>
+            </button>
+
+            <button id="pipeBtn" class="game-btn btn-disabled w-24 py-2.5 rounded-3xl bg-emerald-500 text-white border-4 border-emerald-200 flex flex-col items-center justify-center">
+                <span class="text-sm font-black leading-none">🟢 土管</span>
+                <span id="pipeBtnSub" class="text-[10px] font-bold mt-0.5">あと2回</span>
+            </button>
+
+            <button id="fartBtn" class="game-btn btn-disabled w-28 py-2.5 rounded-3xl bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 border-4 border-white flex flex-col items-center justify-center relative overflow-hidden">
+                <span id="fartBtnLabel" class="text-sm font-black leading-none">💨 オナラ</span>
+                <span id="fartBtnSub" class="text-[10px] font-bold mt-0.5">🍠でためてね</span>
+                <div class="w-16 h-1.5 bg-black/20 rounded-full mt-1 overflow-hidden">
+                    <div id="fartGauge" class="h-full bg-white transition-all duration-100" style="width: 0%;"></div>
+                </div>
             </button>
         </div>
     </div>
 
     <script>
-        // ==========================================
-        // 舞ちゃんキャラクターSVG（ピンク＆水色のリボン、ツインテール、白いくま）
-        // ==========================================
-        const maiSvgString = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="120" height="130">
-            <!-- ツインテール（左・右） -->
-            <path d="M26 42 C6 55, 8 88, 22 98 C30 104, 34 86, 30 70 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M94 42 C114 55, 112 88, 98 98 C90 104, 86 86, 90 70 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
-            <!-- 大きなリボン（ピンク＆水色） -->
-            <path d="M60 22 C44 2, 22 6, 26 24 C29 36, 46 32, 60 24 Z" fill="#ff7aa2" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M60 22 C76 2, 98 6, 94 24 C91 36, 74 32, 60 24 Z" fill="#7dd3fc" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="40" cy="18" r="2.5" fill="#ffffff"/>
-            <circle cx="34" cy="24" r="2" fill="#ffffff"/>
-            <circle cx="80" cy="18" r="2.5" fill="#ffffff"/>
-            <circle cx="86" cy="24" r="2" fill="#ffffff"/>
-            <rect x="53" y="16" width="14" height="13" rx="6" fill="#fbcfe8" stroke="#5b3238" stroke-width="2.8"/>
-            <!-- 顔＆髪 -->
-            <circle cx="60" cy="54" r="30" fill="#f3b6c6" stroke="#5b3238" stroke-width="3"/>
-            <ellipse cx="60" cy="59" rx="25" ry="22" fill="#fff2e6" stroke="#5b3238" stroke-width="2.8"/>
-            <!-- 前髪 -->
-            <path d="M32 50 C36 28, 84 28, 88 50 L80 44 L73 52 L66 40 L59 52 L52 40 L45 52 L39 44 Z" fill="#f3b6c6" stroke="#5b3238" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- 目＆ほっぺ＆口 -->
-            <ellipse cx="48" cy="60" rx="5" ry="6" fill="#5b3238"/>
-            <circle cx="46.5" cy="58" r="2" fill="#ffffff"/>
-            <ellipse cx="72" cy="60" rx="5" ry="6" fill="#5b3238"/>
-            <circle cx="70.5" cy="58" r="2" fill="#ffffff"/>
-            <ellipse cx="41" cy="67" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.7"/>
-            <ellipse cx="79" cy="67" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.7"/>
-            <path d="M56 67 Q60 71 64 67" fill="none" stroke="#5b3238" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- ドレス（青＆ピンク＆白エプロン） -->
-            <path d="M34 114 L42 82 Q60 78 78 82 L86 114 Q60 120 34 114 Z" fill="#7dd3fc" stroke="#5b3238" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M36 108 Q60 116 84 108 L86 114 Q60 120 34 114 Z" fill="#ff7aa2" stroke="#5b3238" stroke-width="2"/>
-            <path d="M46 86 Q60 84 74 86 L76 108 Q60 112 44 108 Z" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
-            <!-- 白いくまのぬいぐるみ -->
-            <circle cx="53" cy="86" r="4" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
-            <circle cx="67" cy="86" r="4" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
-            <ellipse cx="60" cy="94" rx="10" ry="8.5" fill="#ffffff" stroke="#5b3238" stroke-width="2"/>
-            <circle cx="57" cy="93" r="1.4" fill="#5b3238"/>
-            <circle cx="63" cy="93" r="1.4" fill="#5b3238"/>
-            <path d="M58 96 Q60 98 62 96" fill="none" stroke="#5b3238" stroke-width="1.6" stroke-linecap="round"/>
-            <!-- 足 -->
-            <rect x="46" y="114" width="10" height="10" rx="4" fill="#ff7aa2" stroke="#5b3238" stroke-width="2.5"/>
-            <rect x="64" y="114" width="10" height="10" rx="4" fill="#ff7aa2" stroke="#5b3238" stroke-width="2.5"/>
+        // --- キャラクターSVG ---
+        const OUTFITS = {
+            pink: { dress: '#ec4899', ribbon: '#facc15', trim: '#fbcfe8' },
+            blue: { dress: '#0ea5e9', ribbon: '#f472b6', trim: '#bae6fd' },
+            gold: { dress: '#f59e0b', ribbon: '#ec4899', trim: '#fef08a' },
+            night: { dress: '#312e81', ribbon: '#38bdf8', trim: '#c7d2fe' }
+        };
+        let currentOutfit = 'pink';
+
+        function getMaiSVG(outfitKey = currentOutfit) {
+            const o = OUTFITS[outfitKey] || OUTFITS.pink;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+                <ellipse cx="24" cy="56" rx="11" ry="22" transform="rotate(-18 24 56)" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+                <ellipse cx="76" cy="56" rx="11" ry="22" transform="rotate(18 76 56)" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+                <path d="M33 65 L28 92 Q50 99 72 92 L67 65 Z" fill="${o.dress}" stroke="#1f2937" stroke-width="3"/>
+                <path d="M40 65 Q50 75 60 65" fill="none" stroke="${o.trim}" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="50" cy="46" r="24" fill="#fff1f2" stroke="#be185d" stroke-width="3"/>
+                <path d="M28 40 Q36 22 50 22 Q64 22 72 40 Q62 31 50 35 Q38 31 28 40 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/>
+                <ellipse cx="42" cy="21" rx="7" ry="4.5" transform="rotate(-20 42 21)" fill="${o.ribbon}" stroke="#b45309" stroke-width="2"/>
+                <ellipse cx="58" cy="21" rx="7" ry="4.5" transform="rotate(20 58 21)" fill="${o.ribbon}" stroke="#b45309" stroke-width="2"/>
+                <circle cx="50" cy="22" r="4.5" fill="${o.ribbon}" stroke="#b45309" stroke-width="2"/>
+                <circle cx="41" cy="46" r="4" fill="#1f2937"/>
+                <circle cx="42.5" cy="44.5" r="1.4" fill="#fff"/>
+                <circle cx="59" cy="46" r="4" fill="#1f2937"/>
+                <circle cx="60.5" cy="44.5" r="1.4" fill="#fff"/>
+                <ellipse cx="34" cy="53" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85"/>
+                <ellipse cx="66" cy="53" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85"/>
+                <path d="M44 55 Q50 62 56 55" fill="none" stroke="#be123c" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        const SU_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M18 96 Q20 68 50 68 Q80 68 82 96 Z" fill="#111827" stroke="#030712" stroke-width="3"/>
+            <path d="M38 72 Q50 84 62 72" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3,2"/>
+            <ellipse cx="50" cy="48" rx="22" ry="24" fill="#f5e6e0" stroke="#374151" stroke-width="2"/>
+            <circle cx="29" cy="54" r="1.5" fill="#9ca3af"/>
+            <circle cx="31" cy="58" r="1.5" fill="#9ca3af"/>
+            <path d="M26 42 Q26 14 50 14 Q74 14 74 42 L76 48 L67 36 L61 48 L54 34 L48 48 L41 35 L33 48 Z" fill="#0f172a"/>
+            <path d="M38 46 Q43 44 47 46" stroke="#1f2937" stroke-width="2" fill="none"/>
+            <path d="M53 46 Q57 44 62 46" stroke="#1f2937" stroke-width="2" fill="none"/>
+            <circle cx="43" cy="48" r="2.6" fill="#64748b"/>
+            <circle cx="57" cy="48" r="2.6" fill="#64748b"/>
+            <circle cx="43" cy="48" r="1.2" fill="#0f172a"/>
+            <circle cx="57" cy="48" r="1.2" fill="#0f172a"/>
+            <path d="M45 60 Q50 62 56 59" stroke="#9f1239" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <circle cx="46" cy="64" r="1" fill="#1f2937"/>
+            <path d="M70 54 L78 58 L74 78 L66 74 Z" fill="#111827"/>
+            <circle cx="68" cy="54" r="4" fill="#f5e6e0" stroke="#9ca3af" stroke-width="1"/>
         </svg>`;
 
         const maiImg = new Image();
-        maiImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(maiSvgString);
-
-        // ==========================================
-        // すーさんキャラクターSVG（クールな黒髪・黒トレーナーを再現）
-        // ==========================================
-        const suSvgString = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="120" height="130">
-            <!-- 体（黒のトレーナー） -->
-            <path d="M12 128 L24 90 Q60 80 96 90 L108 128 Z" fill="#18181b" stroke="#09090b" stroke-width="3" stroke-linejoin="round"/>
-            <!-- 首元のクルーネック＆鎖骨の影 -->
-            <path d="M40 88 Q60 100 80 88" fill="none" stroke="#27272a" stroke-width="4" stroke-linecap="round"/>
-            <path d="M46 76 L46 92 L74 92 L74 76 Z" fill="#f3e5db"/>
-            <path d="M46 78 Q60 88 74 78" fill="#d8c3b8" opacity="0.6"/>
-            <!-- 耳（ピアス付き） -->
-            <ellipse cx="29" cy="60" rx="5.5" ry="8.5" fill="#f3e5db" stroke="#3f3f46" stroke-width="2"/>
-            <circle cx="30" cy="66" r="1.3" fill="#27272a"/>
-            <!-- 頬杖の袖＆手（右側） -->
-            <path d="M98 118 L86 78 L108 72 L118 118 Z" fill="#18181b" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M84 74 Q88 52 98 50 Q106 50 106 64 L98 76 Z" fill="#f3e5db" stroke="#3f3f46" stroke-width="2" stroke-linejoin="round"/>
-            <!-- 顔（シャープな輪郭） -->
-            <path d="M30 48 C30 22, 90 22, 90 48 C90 72, 74 84, 58 84 C42 84, 30 72, 30 48 Z" fill="#f9efe7" stroke="#27272a" stroke-width="2.5"/>
-            <!-- クールな黒髪（前髪重め＆繊細な毛束） -->
-            <path d="M24 56 C20 20, 40 6, 62 6 C84 6, 98 22, 94 56 L88 46 L84 60 L78 44 L73 60 L66 42 L60 62 L53 42 L48 58 L41 44 L36 58 L30 46 Z" fill="#18181b" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M34 36 Q52 24 72 28" fill="none" stroke="#52525b" stroke-width="1.8" opacity="0.7"/>
-            <!-- 目（少し伏し目でクールな淡いグレー瞳） -->
-            <path d="M39 54 Q47 51 54 55" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
-            <ellipse cx="47" cy="56" rx="4.2" ry="3.2" fill="#64748b"/>
-            <circle cx="47" cy="56" r="1.8" fill="#0f172a"/>
-            <circle cx="48.5" cy="55" r="0.9" fill="#ffffff"/>
-            <path d="M67 55 Q75 51 82 54" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
-            <ellipse cx="74" cy="56" rx="4.2" ry="3.2" fill="#64748b"/>
-            <circle cx="74" cy="56" r="1.8" fill="#0f172a"/>
-            <circle cx="75.5" cy="55" r="0.9" fill="#ffffff"/>
-            <!-- 鼻 -->
-            <path d="M59 58 L57 66 L61 67" fill="none" stroke="#a88b7d" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- 口（少し微笑んだクールな線）＆口元のほくろ -->
-            <path d="M51 73 Q59 76 66 72" fill="none" stroke="#3f3f46" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="53" cy="77" r="1.2" fill="#18181b"/>
-        </svg>`;
-
         const suImg = new Image();
-        suImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(suSvgString);
+        function refreshCharImages() {
+            maiImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(getMaiSVG(currentOutfit));
+            suImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SU_SVG);
+            document.getElementById('titleMaiPreview').innerHTML = getMaiSVG(currentOutfit);
+            document.getElementById('titleSuPreview').innerHTML = SU_SVG;
+        }
+        refreshCharImages();
 
-        // タイトル・エンディング画面に舞ちゃん・すーさんSVGを配置
-        document.getElementById('titleMaiIcon').innerHTML = maiSvgString;
-        document.getElementById('titleMaiIcon').style.transform = 'scaleX(-1)';
-        document.getElementById('endingMaiIcon').innerHTML = maiSvgString;
-        document.getElementById('endingSuIcon').innerHTML = suSvgString;
+        // --- オーディオ (Tone.js) ＋ ミュート機能 ---
+        let isMuted = localStorage.getItem('mai_muted') === '1';
+        let bgmInterval = null;
+        let bgmMode = 'normal';
 
-        // ==========================================
-        // サウンド＆BGM（Tone.js）
-        // ==========================================
-        let synth = null;
-        let bgmSynth = null;
-        let bgmLoop = null;
-
-        function initAudio() {
-            if (typeof Tone === 'undefined') return;
-            try {
-                if (!synth) {
-                    synth = new Tone.Synth({
-                        oscillator: { type: 'triangle' },
-                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
-                    }).toDestination();
-                }
-                if (!bgmSynth) {
-                    bgmSynth = new Tone.Synth({
-                        oscillator: { type: 'square' },
-                        volume: -18,
-                        envelope: { attack: 0.02, decay: 0.1, sustain: 0.2, release: 0.1 }
-                    }).toDestination();
-                    const melody = [
-                        "C5", "E5", "G5", "E5", "F5", "A5", "G5", null,
-                        "E5", "C5", "D5", "F5", "E5", "D5", "C5", null
-                    ];
-                    let step = 0;
-                    bgmLoop = new Tone.Loop(time => {
-                        const note = melody[step % melody.length];
-                        if (note) {
-                            bgmSynth.triggerAttackRelease(note, "8n", time);
-                        }
-                        step++;
-                    }, "8n");
-                }
-                if (Tone.context && Tone.context.state !== 'running') {
-                    const p = Tone.start();
-                    if (p && typeof p.catch === 'function') p.catch(() => {});
-                }
-            } catch (e) {
-                console.warn('Audio init skipped:', e);
+        function updateMuteUI() {
+            const icon = isMuted ? '🔇' : '🔊';
+            const hudBtn = document.getElementById('muteBtn');
+            const titleBtn = document.getElementById('titleMuteBtn');
+            const pauseBtn = document.getElementById('pauseMuteBtn');
+            if (hudBtn) hudBtn.textContent = icon;
+            if (titleBtn) titleBtn.textContent = icon;
+            if (pauseBtn) pauseBtn.textContent = isMuted ? '🔇 おと：オフ' : '🔊 おと：オン';
+        }
+        function toggleMute() {
+            isMuted = !isMuted;
+            localStorage.setItem('mai_muted', isMuted ? '1' : '0');
+            updateMuteUI();
+            if (isMuted) {
+                stopBGM();
+            } else if (gameState === 'playing' && !isPaused) {
+                startBGM(starInvulnTimer > 0 ? 'star' : inBonus ? 'bonus' : feverTimer > 0 ? 'fever' : 'normal');
             }
         }
+        updateMuteUI();
 
-        function startBGM() {
-            if (typeof Tone === 'undefined' || !bgmLoop) return;
-            try {
-                Tone.Transport.bpm.value = 140;
-                if (bgmLoop.state !== 'started') bgmLoop.start(0);
-                if (Tone.Transport.state !== 'started') Tone.Transport.start();
-            } catch (e) {}
+        function startBGM(mode = 'normal') {
+            stopBGM();
+            bgmMode = mode;
+            if (isMuted || typeof Tone === 'undefined') return;
+            if (Tone.context.state !== 'running') Tone.context.resume().catch(() => {});
+            const synth = new Tone.Synth({ oscillator: { type: mode === 'star' ? 'sawtooth' : mode === 'bonus' ? 'square' : 'triangle' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.12, release: 0.18 } }).toDestination();
+            synth.volume.value = mode === 'star' ? -18 : -16;
+            const notes = mode === 'star'
+                ? ['C5','G5','C6','G5','D5','A5','D6','A5','E5','B5','E6','B5','G5','D6','G6','D6']
+                : mode === 'bonus'
+                ? ['C5','E5','G5','C6','G5','E5','D5','G5','B5','D6']
+                : mode === 'fever'
+                ? ['E5','G5','B5','C6','E6','C6','B5','G5']
+                : ['C5','E5','G5','E5','F5','A5','G5','D5'];
+            let step = 0;
+            const intervalMs = mode === 'star' ? 115 : mode === 'bonus' ? 140 : mode === 'fever' ? 170 : 260;
+            bgmInterval = setInterval(() => {
+                if (isMuted) return;
+                try { synth.triggerAttackRelease(notes[step % notes.length], '16n'); step++; } catch (e) {}
+            }, intervalMs);
         }
         function stopBGM() {
-            if (typeof Tone === 'undefined') return;
+            if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+        }
+        function playSE(freq, dur = 0.1, type = 'sine') {
+            if (isMuted || typeof Tone === 'undefined') return;
             try {
-                if (bgmLoop) bgmLoop.stop();
-                Tone.Transport.stop();
-            } catch (e) {}
-        }
-        function playJumpSound() {
-            if (!synth) return;
-            try { synth.triggerAttackRelease("C5", "16n"); } catch (e) {}
-        }
-        function playCoinSound() {
-            if (!synth) return;
-            try {
-                synth.triggerAttackRelease("E6", "16n");
-                setTimeout(() => { try { synth.triggerAttackRelease("B6", "16n"); } catch (e) {} }, 60);
-            } catch (e) {}
-        }
-        function playHitSound() {
-            if (!synth) return;
-            try { synth.triggerAttackRelease("A2", "8n"); } catch (e) {}
-        }
-        function playStationSound() {
-            if (!synth) return;
-            try {
-                synth.triggerAttackRelease("G5", "16n");
-                setTimeout(() => { try { synth.triggerAttackRelease("C6", "8n"); } catch (e) {} }, 80);
-            } catch (e) {}
-        }
-        function playGoalSound() {
-            if (!synth) return;
-            try {
-                const notes = ["C5", "E5", "G5", "C6"];
-                notes.forEach((n, i) => setTimeout(() => {
-                    try { synth.triggerAttackRelease(n, "8n"); } catch (e) {}
-                }, i * 110));
+                const s = new Tone.Synth({ oscillator: { type } }).toDestination();
+                s.volume.value = -12;
+                s.triggerAttackRelease(freq, dur);
             } catch (e) {}
         }
 
-        // ==========================================
-        // ゲーム設定・状態
-        // ==========================================
+        // --- 定数・状態 ---
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        let canvasWidth = 800, canvasHeight = 500, groundY = 400;
 
-        let canvasWidth = 800;
-        let canvasHeight = 450;
-        let groundY = 360;
+        const TOTAL_KM = 10.0;
+        const GOAL_TIME_SEC = 58;
+        const STATIONS_FWD = ['舞ちゃん家', '永福町', '明大前', '下高井戸', '桜上水', '八幡山', '千歳烏山', '仙川', 'つつじヶ丘', '国領', '布田', '調布'];
+        const STATIONS_BWD = [...STATIONS_FWD].reverse();
 
-        // 駅ごとの進行度と背景テーマ
-        const STATIONS = [
-            { name: "永福町", progress: 0.0, skyTop: "#38bdf8", skyMid: "#bae6fd", skyBot: "#fef3c7", bldg: "rgba(148,163,184,0.35)", groundTop: "#4ade80" },
-            { name: "明大前", progress: 0.25, skyTop: "#60a5fa", skyMid: "#dbeafe", skyBot: "#fce7f3", bldg: "rgba(244,114,182,0.28)", groundTop: "#86efac" },
-            { name: "桜上水", progress: 0.50, skyTop: "#fb7185", skyMid: "#fdba74", skyBot: "#fef08a", bldg: "rgba(124,45,18,0.25)", groundTop: "#a3e635" },
-            { name: "千歳烏山", progress: 0.75, skyTop: "#4f46e5", skyMid: "#a855f7", skyBot: "#f472b6", bldg: "rgba(30,27,75,0.4)", groundTop: "#22c55e" },
-            { name: "調布", progress: 1.0, skyTop: "#f59e0b", skyMid: "#fde68a", skyBot: "#fce7f3", bldg: "rgba(236,72,153,0.25)", groundTop: "#4ade80" }
-        ];
-        const TOTAL_KM = 9.50; // 永福町〜調布の目安距離
-        const GOAL_TIME_SEC = 30; // 約30秒でゴール
-
-        let difficulty = 'normal';
-        const DIFF_SETTINGS = {
-            easy:   { speed: 290, obstacleFreq: 1.75, enemySpeed: 50, penalty: 60, holeChance: 0.14 },
-            normal: { speed: 340, obstacleFreq: 1.35, enemySpeed: 90, penalty: 100, holeChance: 0.22 },
-            hard:   { speed: 390, obstacleFreq: 1.05, enemySpeed: 130, penalty: 140, holeChance: 0.30 }
+        // 駅ごとのご当地スイーツ・名所ミニメッセージ
+        const STATION_TIPS = {
+            '舞ちゃん家': '🏠 いよいよ出発！調布のすーさん家へ！',
+            '永福町': '🍜 美味しいラーメン＆落ち着いたお散歩街！',
+            '明大前': '🎓 乗り換えでにぎやかな学生の街！',
+            '下高井戸': '🎬 レトロな商店街と映画館がステキ！',
+            '桜上水': '🌸 春は桜並木がとってもきれい！',
+            '八幡山': '🍰 隠れ家スイーツ屋さんがいっぱい！',
+            '千歳烏山': '☕ カフェ＆ベーカリー巡りの名所！',
+            '仙川': '🎨 おしゃれな建築と美術館の街！',
+            'つつじヶ丘': '🌺 緑ゆたかでのんびりおさんぽ気分♪',
+            '国領': '🌳 イトーヨーカドー前の広場が人気！',
+            '布田': '🌿 もうすぐ調布！すーさん家まであと少し！',
+            '調布': '🎬 映画のまち＆深大寺そばが名物！'
         };
 
-        function toggleHelp(show) {
-            const modal = document.getElementById('helpModal');
-            if (show) modal.classList.remove('hidden');
-            else modal.classList.add('hidden');
-        }
+        const DIFF_SETTINGS = {
+            easy: { speed: 240, enemyRate: 0.22, maxHp: 4, label: 'やさしい' },
+            normal: { speed: 295, enemyRate: 0.30, maxHp: 3, label: 'ふつう' },
+            hard: { speed: 350, enemyRate: 0.38, maxHp: 2, label: 'むずかしい' }
+        };
+        let difficulty = 'normal';
+        let gameState = 'title';
+        let currentStage = 1;
+        let dir = 1;
+        let lastTime = 0;
+        let animId = null;
 
-        function selectDifficulty(level) {
-            difficulty = level;
-            document.querySelectorAll('.diff-btn').forEach(btn => {
-                btn.className = "diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-white text-gray-700 border-gray-200";
-            });
-            const active = document.getElementById(`diff-${level}`);
-            if (active) {
-                active.className = "diff-btn py-2 px-1 rounded-xl font-bold text-xs md:text-sm border-2 transition-all bg-pink-500 text-white border-pink-600 shadow";
+        let score = 0;
+        let hp = 3, maxHp = 3;
+        let elapsed = 0;
+        let combo = 0;
+        let weather = 'sunny';
+
+        let itemsCollected = 0;
+        let itemCounts = {};
+        const FASHION_ITEMS = ['💄', '👗', '👠', '💅'];
+        const FASHION_IDS = { '💄': 'col-lip', '👗': 'col-dress', '👠': 'col-heel', '💅': 'col-nail' };
+        let collectedFashion = {};
+        let fashionCompBonusDone = false;
+        let fashionBannerTimer = 0;
+        let totalFartKills = 0;
+        let tookDamageThisStage = false;
+        let enteredBonusOnce = false;
+
+        let fartStock = 0, fartCharge = 0;
+        const MAX_FART_STOCK = 3;
+        let magnetTimer = 0, starInvulnTimer = 0, feverTimer = 0;
+        let invulnTimer = 0, shakeTimer = 0, happyTimer = 0;
+        let suShieldCount = 0, suGuardTimer = 0;
+        let penaltySlowTimer = 0;
+        let isPaused = false;
+        let inBonus = false;
+        let bonusTimer = 0;
+        let pipeTransition = null;
+        let lastPipeTapTime = 0;
+        let bonusEntriesLeft = 2;
+        let totalBonusEntries = 0;
+
+        let currentStationIdx = -1;
+        let stationBannerTimer = 0;
+
+        let player = { x: 140, y: 300, w: 48, h: 48, vy: 0, onGround: false, jumpCount: 0 };
+        let jumpHeld = false;
+        let bgOffset = 0;
+
+        let items = [], enemies = [], pipes = [], blocks = [], stairs = [], slopes = [], floatingTexts = [], fartClouds = [];
+        let fashionPopups = [];
+        let spawnTimer = 0.8;
+        let trainObj = null, trainTimer = 14;
+        let bossObj = null, bossSpawned = false;
+        // 称号データ（全13種類）
+        const TROPHIES = [
+            { id: 'clear1', title: 'すーさん家とうちゃく！', desc: '往路をクリアする' },
+            { id: 'clear2', title: '往復かんぜん制覇', desc: '復路もクリアする' },
+            { id: 'pipe', title: '土管ハンター', desc: '全ボーナスステージ(計4回)へ行く' },
+            { id: 'fart10', title: '焼き芋マスター', desc: 'オナラで敵を10体吹き飛ばす' },
+            { id: 'nodmg', title: 'ノーダメージ到着', desc: 'ダメージを受けずにゴール' },
+            { id: 'rankA', title: 'Aランク達成', desc: 'スコア70000点以上をとる' },
+            { id: 'rankSOnly', title: 'Sランク達成', desc: 'スコア80000点以上をとる' },
+            { id: 'rankS', title: 'S+ランク達成', desc: 'スコア90000点以上をとる' },
+            { id: 'rankSS', title: 'SSランク達成', desc: 'スコア100000点以上をとる' },
+            { id: 'sweets', title: 'スイーツ大王', desc: 'たからものを100個以上あつめる' },
+            { id: 'fashion', title: 'おしゃれ番長', desc: '特別アイテム(💄👗👠💅)を3個以上とる' },
+            { id: 'combo15', title: 'コンボ職人', desc: '20コンボを達成する' },
+            { id: 'hardClear', title: '京王線エース', desc: '「むずかしい」でゴールする' }
+        ];
+        let unlockedTrophies = JSON.parse(localStorage.getItem('mai_trophies') || '{}');
+        let highScore = parseInt(localStorage.getItem('mai_high_score') || '0', 10);
+        function updateHighScoreUI() {
+            const el = document.getElementById('titleHighScore');
+            if (el) el.textContent = highScore;
+        }
+        updateHighScoreUI();
+        function unlockTrophy(id) {
+            if (!unlockedTrophies[id]) {
+                unlockedTrophies[id] = true;
+                localStorage.setItem('mai_trophies', JSON.stringify(unlockedTrophies));
             }
         }
-
-        let gameState = 'title'; // title | playing | ending
-        let score = 1000;
-        let itemsCollected = 0;
-        let hitCount = 0;
-        let progress = 0; // 0.0 -> 1.0
-        let worldDistance = 0;
-        let goalWorldDistance = 10000;
-        let currentStationIdx = 0;
-        let spawnTimer = 0;
-        let itemTimer = 0;
-        let bgOffset = 0;
-        let lastTime = 0;
-        let invulnTimer = 0;
-
-        // 舞ちゃん（プレイヤー）
-        const player = {
-            x: 80,
-            y: 0,
-            w: 58,
-            h: 64,
-            vy: 0,
-            isGrounded: false,
-            isJumping: false,
-            jumpHoldTime: 0,
-            maxJumpHold: 0.24,
-            bobPhase: 0
-        };
-
-        let obstacles = [];
-        let holes = [];
-        let items = [];
-        let platforms = []; // 土管・ブロック・階段・坂道
-        let particles = [];
-        let clouds = [];
 
         function resizeCanvas() {
-            const parent = canvas.parentElement;
-            if (!parent) return;
-            canvasWidth = parent.clientWidth;
-            canvasHeight = parent.clientHeight;
+            const container = document.getElementById('gameContainer');
+            canvasWidth = container.clientWidth;
+            canvasHeight = container.clientHeight;
             canvas.width = canvasWidth;
             canvas.height = canvasHeight;
-            groundY = Math.floor(canvasHeight * 0.78);
-            player.x = Math.max(48, Math.min(120, Math.floor(canvasWidth * 0.16)));
-            if (player.y === 0 || player.y > groundY - player.h) {
-                player.y = groundY - player.h;
-            }
+            groundY = canvasHeight - 72;
+            if (player.y > groundY - player.h) player.y = groundY - player.h;
         }
         window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-        // 雲の初期化
-        function initClouds() {
-            clouds = [];
-            for (let i = 0; i < 6; i++) {
-                clouds.push({
-                    x: Math.random() * 1000,
-                    y: 40 + Math.random() * 110,
-                    scale: 0.7 + Math.random() * 0.6,
-                    speed: 20 + Math.random() * 25
-                });
+        function addFloatingText(x, y, text, color = '#f59e0b', size = 20) {
+            floatingTexts.push({ x, y, text, color, size, life: 1.0 });
+        }
+
+        function updateFartUI() {
+            const btn = document.getElementById('fartBtn');
+            const label = document.getElementById('fartBtnLabel');
+            const sub = document.getElementById('fartBtnSub');
+            const gauge = document.getElementById('fartGauge');
+            btn.classList.remove('btn-disabled', 'fart-max-glow');
+            if (fartStock >= MAX_FART_STOCK) {
+                btn.classList.add('fart-max-glow');
+                label.textContent = `💨 オナラ ×${fartStock}`;
+                sub.textContent = 'MAX!! うてるよ！';
+                gauge.style.width = '100%';
+            } else if (fartStock > 0) {
+                label.textContent = `💨 オナラ ×${fartStock}`;
+                sub.textContent = `あと${MAX_FART_STOCK - fartStock}こ貯められるよ`;
+                gauge.style.width = `${(fartStock / MAX_FART_STOCK) * 100}%`;
+            } else {
+                btn.classList.add('btn-disabled');
+                label.textContent = '💨 オナラ';
+                sub.textContent = '🍠でためてね';
+                gauge.style.width = '0%';
             }
         }
 
-        // 駅通過バナー表示
-        function showStationBanner(stationName, subText) {
-            const banner = document.getElementById('stationBanner');
-            document.getElementById('stationBannerName').textContent = stationName;
-            document.getElementById('stationBannerSub').textContent = subText;
-            banner.classList.remove('hidden');
-            banner.classList.remove('station-pop');
-            void banner.offsetWidth; // reflow
-            banner.classList.add('station-pop');
-            playStationSound();
+        function isNearPipe() {
+            for (const p of pipes) {
+                if (p.canBonus && bonusEntriesLeft > 0 && player.x + player.w > p.x - 42 && player.x < p.x + p.w + 42) {
+                    return p;
+                }
+            }
+            return null;
         }
 
-        // ゲーム開始
-        function startGame() {
-            // 画面切り替えを最優先で行う（音声エラーで止まらないようにする）
+        function updateFashionUI() {
+            FASHION_ITEMS.forEach(em => {
+                const el = document.getElementById(FASHION_IDS[em]);
+                if (!el) return;
+                if (collectedFashion[em]) {
+                    el.style.opacity = '1';
+                    el.style.filter = 'none';
+                    el.style.transform = 'scale(1.2)';
+                    el.className = 'text-base drop-shadow transition-all duration-300';
+                } else {
+                    el.style.opacity = '0.28';
+                    el.style.filter = 'grayscale(100%)';
+                    el.style.transform = 'scale(1)';
+                    el.className = 'text-sm transition-all duration-300';
+                }
+            });
+            const doneBadge = document.getElementById('colDoneBadge');
+            if (doneBadge) doneBadge.classList.toggle('hidden', !fashionCompBonusDone);
+        }
+
+        function updatePipeBtnUI() {
+            const btn = document.getElementById('pipeBtn');
+            const sub = document.getElementById('pipeBtnSub');
+            const near = !inBonus && !pipeTransition && isNearPipe();
+            btn.classList.remove('btn-disabled', 'pipe-ready-glow');
+            if (near) {
+                btn.classList.add('pipe-ready-glow');
+                sub.textContent = `あと${bonusEntriesLeft}回!`;
+            } else {
+                btn.classList.add('btn-disabled');
+                sub.textContent = bonusEntriesLeft > 0 ? `あと${bonusEntriesLeft}回` : 'かいすう終了';
+            }
+        }
+
+        function startGame(stage = 1) {
+            currentStage = stage;
+            dir = stage === 1 ? 1 : -1;
+            gameState = 'playing';
             document.getElementById('titleScreen').classList.add('hidden');
             document.getElementById('endingScreen').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
-            document.getElementById('controlBar').classList.remove('hidden');
+            document.getElementById('bonusBanner').classList.add('hidden');
+            document.getElementById('stationBanner').classList.add('hidden');
 
-            try { initAudio(); } catch (e) {}
-            resizeCanvas();
-            initClouds();
+            const wList = ['sunny', 'rain', 'snow'];
+            weather = wList[Math.floor(Math.random() * wList.length)];
+            document.getElementById('weatherBadge').textContent = weather === 'sunny' ? '☀️' : weather === 'rain' ? '🌧️🌈' : '❄️';
 
-            const conf = DIFF_SETTINGS[difficulty] || DIFF_SETTINGS.normal;
-            score = 1000;
-            itemsCollected = 0;
-            hitCount = 0;
-            progress = 0;
-            worldDistance = 0;
-            goalWorldDistance = conf.speed * GOAL_TIME_SEC;
-            currentStationIdx = 0;
-            spawnTimer = 1.0;
-            itemTimer = 0.6;
+            document.getElementById('stageBadge').textContent = stage === 1 ? '往路' : '復路';
+            document.getElementById('progStart').textContent = stage === 1 ? '舞ちゃん家' : '調布・すーさん家';
+            document.getElementById('progEnd').textContent = stage === 1 ? '調布・すーさん家' : '舞ちゃん家マンション';
+
+            if (stage === 1) {
+                score = 0; itemsCollected = 0; itemCounts = {}; totalFartKills = 0;
+                collectedFashion = {}; fashionCompBonusDone = false;
+                totalBonusEntries = 0;
+            }
+            fashionBannerTimer = 0;
+            document.getElementById('fashionCompleteBanner').classList.add('hidden');
+            document.getElementById('fashionFlash').classList.add('hidden');
+            updateFashionUI();
+            maxHp = DIFF_SETTINGS[difficulty].maxHp;
+            hp = maxHp;
+            elapsed = 0; combo = 0;
+            tookDamageThisStage = false;
+            fartStock = stage === 1 ? 1 : Math.max(fartStock, 1);
             invulnTimer = 0;
+            shakeTimer = 0; happyTimer = 0;
+            suShieldCount = (stage === 2 ? 2 : 0); suGuardTimer = 0;
+            penaltySlowTimer = 0;
+            isPaused = false;
+            document.getElementById('pauseModal').classList.add('hidden');
+            inBonus = false; bonusTimer = 0; pipeTransition = null;
+            bonusEntriesLeft = 2;
+            currentStationIdx = -1; stationBannerTimer = 0;
+            items = []; enemies = []; pipes = []; blocks = []; stairs = []; slopes = []; floatingTexts = []; fartClouds = []; fashionPopups = [];
+            trainObj = null; trainTimer = 12 + Math.random() * 6;
+            bossObj = null; bossSpawned = false;
 
-            obstacles = [];
-            holes = [];
-            items = [];
-            platforms = [];
-            particles = [];
-
+            resizeCanvas();
+            player.x = stage === 1 ? Math.max(80, canvasWidth * 0.18) : canvasWidth - Math.max(128, canvasWidth * 0.18);
             player.y = groundY - player.h;
-            player.vy = 0;
-            player.isGrounded = true;
-            player.isJumping = false;
-            player.jumpHoldTime = 0;
+            player.vy = 0; player.onGround = true; player.jumpCount = 0;
+            bgOffset = 0; spawnTimer = 0.8;
 
-            gameState = 'playing';
+            updateFartUI();
+            updatePipeBtnUI();
+            updateMuteUI();
+            startBGM('normal');
 
-            try { startBGM(); } catch (e) {}
-            try { showStationBanner("永福町", "スタート！"); } catch (e) {}
-            updateHUD();
             lastTime = performance.now();
+            if (animId) cancelAnimationFrame(animId);
+            animId = requestAnimationFrame(gameLoop);
         }
 
-        function backToTitle() {
-            stopBGM();
-            gameState = 'title';
-            document.getElementById('endingScreen').classList.add('hidden');
-            document.getElementById('hud').classList.add('hidden');
-            document.getElementById('controlBar').classList.add('hidden');
-            document.getElementById('titleScreen').classList.remove('hidden');
-        }
-
-        // ジャンプ入力（ボタン長押し対応）
-        let isJumpPressed = false;
-        const jumpBtn = document.getElementById('jumpBtn');
-
-        function pressJump(e) {
-            if (e) e.preventDefault();
-            if (gameState !== 'playing') return;
-            isJumpPressed = true;
-            jumpBtn.classList.add('pressed');
-            if (player.isGrounded) {
-                player.isGrounded = false;
-                player.isJumping = true;
-                player.jumpHoldTime = 0;
-                player.vy = -520;
-                playJumpSound();
-            }
-        }
-        function releaseJump(e) {
-            if (e) e.preventDefault();
-            isJumpPressed = false;
-            player.isJumping = false;
-            jumpBtn.classList.remove('pressed');
-        }
-
-        jumpBtn.addEventListener('mousedown', pressJump);
-        window.addEventListener('mouseup', releaseJump);
-        jumpBtn.addEventListener('touchstart', pressJump, { passive: false });
-        window.addEventListener('touchend', releaseJump);
-        window.addEventListener('touchcancel', releaseJump);
-
-        // キーボード補助（スペースキー）
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && !e.repeat) pressJump(e);
-        });
-        window.addEventListener('keyup', (e) => {
-            if (e.code === 'Space') releaseJump(e);
-        });
-
-        // 浮き文字エフェクト
-        function addFloatingText(x, y, text, color) {
-            particles.push({ x, y, text, color, life: 1.0, vy: -70 });
-        }
-
-        // 障害物・敵・穴の生成
-        function spawnHazard() {
-            const conf = DIFF_SETTINGS[difficulty];
-            const roll = Math.random();
-
-            if (roll < conf.holeChance) {
-                // 穴
-                const holeWidth = 75 + Math.random() * 45;
-                holes.push({ x: canvasWidth + 40, w: holeWidth, hit: false });
-            } else if (roll < conf.holeChance + 0.28) {
-                // 敵キャラ（🦀の代わりに👻を多めに、🍄の代わりに🔥を追加）
-                const isFlying = Math.random() < 0.45;
-                const flyingEnemies = ['🦅', '🦇', '🐝', '👻', '🛸'];
-                const groundEnemies = ['👾', '👻', '🐢', '🐍', '🐗', '🔥'];
-                const emoji = isFlying
-                    ? flyingEnemies[Math.floor(Math.random() * flyingEnemies.length)]
-                    : groundEnemies[Math.floor(Math.random() * groundEnemies.length)];
-                obstacles.push({
-                    type: 'enemy',
-                    x: canvasWidth + 40,
-                    y: isFlying ? groundY - 135 - Math.random() * 45 : groundY - 54,
-                    w: 54,
-                    h: 52,
-                    emoji: emoji,
-                    hit: false,
-                    extraSpeed: isFlying ? conf.enemySpeed * 0.65 : conf.enemySpeed * 0.35
-                });
-            } else if (roll < conf.holeChance + 0.56) {
-                // 地形ギミック（坂道・階段・土管・ブロック）
-                const pRoll = Math.random();
-                if (pRoll < 0.28) {
-                    // 土管
-                    const ph = 65 + Math.random() * 35;
-                    platforms.push({ kind: 'pipe', x: canvasWidth + 40, y: groundY - ph, w: 66, h: ph });
-                } else if (pRoll < 0.55) {
-                    // ブロック（空中に浮くハテナブロック・レンガ）
-                    const by = groundY - 115 - Math.random() * 45;
-                    platforms.push({ kind: 'block', x: canvasWidth + 40, y: by, w: 48, h: 48, hit: false, bumpY: 0 });
-                    platforms.push({ kind: 'block', x: canvasWidth + 88, y: by, w: 48, h: 48, hit: false, bumpY: 0 });
-                } else if (pRoll < 0.78) {
-                    // 階段（3段）
-                    for (let s = 0; s < 3; s++) {
-                        platforms.push({ kind: 'stair', x: canvasWidth + 40 + s * 44, y: groundY - (s + 1) * 32, w: 44, h: (s + 1) * 32 });
-                    }
-                } else {
-                    // 坂道（スロープ）
-                    platforms.push({ kind: 'slope', x: canvasWidth + 40, y: groundY - 90, w: 180, h: 90 });
-                }
-            } else {
-                // 障害物（📦を無くして💣爆弾を追加）
-                const emojis = ['🚧', '💣', '🌵'];
-                obstacles.push({
-                    type: 'block',
-                    x: canvasWidth + 40,
-                    y: groundY - 56,
-                    w: 52,
-                    h: 56,
-                    emoji: emojis[Math.floor(Math.random() * emojis.length)],
-                    hit: false,
-                    extraSpeed: 0
-                });
+        function doJump() {
+            if (gameState !== 'playing' || isPaused || pipeTransition || happyTimer > 0) return;
+            if (player.onGround || player.jumpCount < 2) {
+                player.vy = player.jumpCount === 0 ? -520 : -460;
+                player.onGround = false;
+                player.jumpCount++;
+                playSE(player.jumpCount === 1 ? 'C5' : 'E5', 0.09, 'triangle');
             }
         }
 
-        // アイテム・宝物の生成
-        function spawnItem() {
-            const itemList = [
-                { emoji: '🎀', pts: 100, label: '+100', color: '#ec4899' },
-                { emoji: '🍰', pts: 150, label: '+150', color: '#f43f5e' },
-                { emoji: '🍓', pts: 100, label: '+100', color: '#e11d48' },
-                { emoji: '🍩', pts: 120, label: '+120', color: '#d97706' },
-                { emoji: '🍦', pts: 120, label: '+120', color: '#0284c7' },
-                { emoji: '💎', pts: 250, label: '+250', color: '#0ea5e9' },
-                { emoji: '👑', pts: 300, label: '+300', color: '#eab308' },
-                { emoji: '🌟', pts: 200, label: '+200', color: '#f59e0b' },
-                { emoji: '🎁', pts: 200, label: '+200', color: '#a855f7' },
-                { emoji: '🧸', pts: 180, label: '+180', color: '#ec4899' }
-            ];
-            const picked = itemList[Math.floor(Math.random() * itemList.length)];
-            const heights = [groundY - 56, groundY - 125, groundY - 185];
-            const y = heights[Math.floor(Math.random() * heights.length)];
-            items.push({
-                x: canvasWidth + 40,
-                y: y,
-                w: 48,
-                h: 48,
-                emoji: picked.emoji,
-                pts: picked.pts,
-                label: picked.label,
-                color: picked.color,
-                collected: false
+        function doFart() {
+            if (gameState !== 'playing' || isPaused || fartStock <= 0 || pipeTransition) return;
+            fartStock--;
+            updateFartUI();
+            playSE('C3', 0.25, 'sawtooth');
+            fartClouds.push({
+                x: player.x + player.w / 2,
+                y: player.y + player.h / 2,
+                vx: dir * 560,
+                r: 28,
+                life: 1.2
             });
+            addFloatingText(player.x + player.w / 2, player.y - 20, '💨 ぷぅ〜っ！', '#f59e0b', 20);
         }
 
-        // エンディング用の紙吹雪を生成
-        function spawnEndingConfetti(colors, count) {
-            const container = document.getElementById('endingConfetti');
-            container.innerHTML = '';
-            for (let i = 0; i < count; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                const size = 8 + Math.random() * 10;
-                piece.style.width = size + 'px';
-                piece.style.height = (size * (Math.random() > 0.5 ? 1.4 : 0.7)) + 'px';
-                piece.style.left = (Math.random() * 100) + '%';
-                piece.style.backgroundColor = colors[i % colors.length];
-                piece.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
-                piece.style.animationDelay = (Math.random() * 2) + 's';
-                container.appendChild(piece);
-            }
-        }
-
-        // ゴール処理（点数に応じてエンディング変化）
-        function reachGoal() {
-            gameState = 'ending';
-            stopBGM();
-            playGoalSound();
-            document.getElementById('hud').classList.add('hidden');
-            document.getElementById('controlBar').classList.add('hidden');
-
-            const endingScreen = document.getElementById('endingScreen');
-            endingScreen.classList.remove('hidden');
-
-            const finalPts = Math.max(0, Math.floor(score));
-            document.getElementById('finalScore').textContent = finalPts;
-            document.getElementById('finalItems').textContent = itemsCollected;
-            document.getElementById('finalHits').textContent = hitCount;
-
-            const badge = document.getElementById('endingBadge');
-            const title = document.getElementById('endingTitle');
-            const message = document.getElementById('endingMessage');
-            const rankEl = document.getElementById('finalRank');
-
-            let rank = 'B';
-            let bgClass = 'bg-gradient-to-b from-sky-200/95 via-pink-100/95 to-emerald-100/95';
-            let confettiColors = ['#38bdf8', '#f472b6', '#4ade80', '#fde047'];
-            let confettiCount = 24;
-
-            if (finalPts >= 2200) {
-                rank = 'S+';
-                badge.textContent = '👑 LEGEND GOAL!! でんせつのゴール！';
-                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-gradient-to-r from-amber-500 via-pink-500 to-purple-500 px-3 py-0.5 rounded-full mb-1.5 shadow-md';
-                title.textContent = 'パーフェクト大優勝！！';
-                message.innerHTML = '「舞ちゃん、すごすぎるよー！！<br>きょうは調布で最高のお祝いパーティーだ！！」';
-                bgClass = 'bg-gradient-to-b from-yellow-200/95 via-pink-200/95 to-purple-200/95';
-                confettiColors = ['#facc15', '#ec4899', '#a855f7', '#38bdf8', '#fb7185', '#ffffff'];
-                confettiCount = 60;
-            } else if (finalPts >= 1700) {
-                rank = 'S';
-                badge.textContent = '🌟 SUPER GOAL!! すーぱーゴール！';
-                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-gradient-to-r from-pink-500 to-rose-400 px-3 py-0.5 rounded-full mb-1.5 shadow';
-                title.textContent = '大せいこう！最高だよ！';
-                message.innerHTML = '「舞ちゃん、キラキラのゴールだね！<br>ごほうびのケーキを用意して待ってたよ！」';
-                bgClass = 'bg-gradient-to-b from-amber-100/95 via-pink-200/95 to-sky-100/95';
-                confettiColors = ['#ec4899', '#f59e0b', '#38bdf8', '#f43f5e', '#4ade80'];
-                confettiCount = 45;
-            } else if (finalPts >= 1200) {
-                rank = 'A';
-                badge.textContent = '🎉 HAPPY GOAL!! とうちゃく！';
-                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-pink-500 px-3 py-0.5 rounded-full mb-1.5 shadow';
-                title.textContent = 'すーさん家に ついたよ！';
-                message.innerHTML = '「舞ちゃん、おかえりー！よくがんばったね！<br>永福町から調布まで 無事とうちゃく！」';
-                bgClass = 'bg-gradient-to-b from-amber-100/95 via-pink-100/95 to-sky-100/95';
-                confettiCount = 32;
+        function doPipeAction() {
+            if (gameState !== 'playing' || isPaused || inBonus || pipeTransition) return;
+            const pipe = isNearPipe();
+            if (!pipe) return;
+            const now = performance.now();
+            const isDouble = (now - lastPipeTapTime) < 800;
+            lastPipeTapTime = now;
+            if (isDouble) {
+                score += 1000;
+                addFloatingText(pipe.x + pipe.w / 2, pipe.y - 45, '🔥 2連打 +1000!', '#ef4444', 24);
             } else {
-                rank = 'B';
-                badge.textContent = '💪 FINISH!! おつかれさま！';
-                badge.className = 'text-[11px] md:text-xs font-extrabold text-white bg-sky-500 px-3 py-0.5 rounded-full mb-1.5 shadow';
-                title.textContent = 'なんとか ついたよ〜！';
-                message.innerHTML = '「たいへんだったね！でも無事ついてよかった！<br>ゆっくり休んで、またちょうせんしてね！」';
-                confettiCount = 18;
+                score += 500;
+                addFloatingText(pipe.x + pipe.w / 2, pipe.y - 25, '+500!', '#10b981', 20);
             }
-
-            endingScreen.className = `absolute inset-0 ${bgClass} flex flex-col items-center justify-center p-2 md:p-4 z-30 overflow-hidden`;
-            rankEl.textContent = rank;
-            spawnEndingConfetti(confettiColors, confettiCount);
+            playSE('G5', 0.15, 'square');
+            pipeTransition = { type: 'in', timer: 0.65, x: pipe.x + pipe.w / 2, y: pipe.y };
         }
 
-        // HUD更新
-        function updateHUD() {
-            document.getElementById('scoreDisplay').textContent = Math.max(0, Math.floor(score));
-            const remain = Math.max(0, TOTAL_KM * (1 - progress));
-            document.getElementById('distanceDisplay').textContent = remain.toFixed(2);
-            document.getElementById('progressBar').style.width = `${Math.min(100, progress * 100)}%`;
-
-            const nextStation = STATIONS[Math.min(currentStationIdx + 1, STATIONS.length - 1)];
-            document.getElementById('nextStationDisplay').textContent = `つぎは ${nextStation.name}`;
+        function enterBonusStage() {
+            inBonus = true;
+            bonusTimer = 8.0;
+            bonusEntriesLeft = Math.max(0, bonusEntriesLeft - 1);
+            totalBonusEntries++;
+            enteredBonusOnce = true;
+            if (totalBonusEntries >= 4) unlockTrophy('pipe');
+            enemies = []; pipes = []; blocks = []; stairs = []; slopes = [];
+            document.getElementById('bonusBanner').classList.remove('hidden');
+            startBGM('bonus');
+            addFloatingText(canvasWidth / 2, groundY - 120, '🎁 アイテムとりほうだい！', '#ffffff', 22);
         }
 
-        // 更新ループ
-        function update(dt) {
+        function exitBonusStage() {
+            inBonus = false;
+            document.getElementById('bonusBanner').classList.add('hidden');
+            startBGM(starInvulnTimer > 0 ? 'star' : feverTimer > 0 ? 'fever' : 'normal');
+            pipeTransition = { type: 'out', timer: 0.55, x: player.x + player.w / 2, y: groundY - 56 };
+            addFloatingText(player.x + player.w / 2, player.y - 30, '🌟 ただいま！', '#10b981', 20);
+        }
+
+        function togglePause() {
             if (gameState !== 'playing') return;
+            isPaused = !isPaused;
+            const modal = document.getElementById('pauseModal');
+            if (isPaused) {
+                modal.classList.remove('hidden');
+                stopBGM();
+            } else {
+                modal.classList.add('hidden');
+                startBGM(starInvulnTimer > 0 ? 'star' : inBonus ? 'bonus' : feverTimer > 0 ? 'fever' : 'normal');
+                lastTime = performance.now();
+                if (animId) cancelAnimationFrame(animId);
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
 
-            const conf = DIFF_SETTINGS[difficulty];
-            const speed = conf.speed;
+        function takeDamage(amount = 300, msg = 'いたっ！') {
+            if (invulnTimer > 0 || starInvulnTimer > 0 || inBonus) return;
+            if (currentStage === 2 && suShieldCount > 0) {
+                tookDamageThisStage = true;
+                suShieldCount--;
+                suGuardTimer = 1.6;
+                invulnTimer = 1.6;
+                shakeTimer = 0.35;
+                addFloatingText(player.x + player.w / 2, player.y - 44, `🛡️✨ すーさんが守ってくれた！(あと${suShieldCount}回)`, '#38bdf8', 22);
+                playSE('E5', 0.25, 'triangle');
+                playSE('C6', 0.2, 'sine');
+                return;
+            }
+            tookDamageThisStage = true;
+            hp = Math.max(0, hp - 1);
+            combo = 0;
+            score = Math.max(0, score - amount);
+            invulnTimer = 1.3;
+            shakeTimer = 0.25;
+            addFloatingText(player.x + player.w / 2, player.y - 25, `${msg} -${amount}`, '#ef4444', 22);
+            playSE('A2', 0.2, 'sawtooth');
+            if (hp <= 0) {
+                hp = 1;
+                score = Math.max(0, score - 1000);
+                fartStock = 0;
+                updateFartUI();
+                penaltySlowTimer = 2.0;
+                shakeTimer = 0.5;
+                addFloatingText(player.x + player.w / 2, player.y - 55, '💥 ペナルティ! -1000点 & オナラ0 & スロー', '#b91c1c', 18);
+                playSE('G2', 0.35, 'sawtooth');
+            }
+        }
 
-            // 土管・階段に横からぶつかっているかチェック
-            let blockedByPipe = false;
-            for (const pl of platforms) {
-                if (pl.kind === 'pipe' || pl.kind === 'stair') {
-                    const nextX = pl.x - speed * dt;
-                    // 舞ちゃんが左側面に当たり、かつ足元が天面より下にある場合
-                    if (player.x + player.w > nextX + 4 &&
-                        player.x < pl.x + pl.w - 8 &&
-                        player.y + player.h > pl.y + 16) {
-                        blockedByPipe = true;
-                        break;
-                    }
+        function spawnEntity() {
+            const x = dir === 1 ? canvasWidth + 60 : -60;
+            if (inBonus) {
+                const bItems = [
+                    { emoji: '🍰', pts: 30 }, { emoji: '🍩', pts: 25 }, { emoji: '🍪', pts: 20 },
+                    { emoji: '🍓', pts: 35 }, { emoji: '💰', pts: 40 }, { emoji: '💵', pts: 40 }
+                ];
+                for (let i = 0; i < 2; i++) {
+                    const b = bItems[Math.floor(Math.random() * bItems.length)];
+                    items.push({
+                        x: x + i * 50,
+                        y: groundY - 50 - Math.random() * 160,
+                        emoji: b.emoji, pts: b.pts, size: 46
+                    });
                 }
-            }
-
-            if (!blockedByPipe) {
-                worldDistance += speed * dt;
-                bgOffset = (bgOffset + speed * dt) % 120;
-                progress = Math.min(1.0, worldDistance / goalWorldDistance);
-            }
-
-            if (invulnTimer > 0) invulnTimer -= dt;
-
-            // 駅通過チェック
-            if (currentStationIdx < STATIONS.length - 2) {
-                const nextSt = STATIONS[currentStationIdx + 1];
-                if (progress >= nextSt.progress) {
-                    currentStationIdx++;
-                    showStationBanner(nextSt.name, "つうかポイント！");
-                }
-            }
-
-            // ゴール判定
-            if (progress >= 1.0) {
-                reachGoal();
                 return;
             }
 
-            // プレイヤーのジャンプ物理（長押しで高く跳ぶ）
-            if (player.isJumping && isJumpPressed && player.jumpHoldTime < player.maxJumpHold) {
-                player.vy -= 1450 * dt;
-                player.jumpHoldTime += dt;
+            const r = Math.random();
+            if (r < 0.08) {
+                const canBonus = bonusEntriesLeft > 0 && Math.random() < 0.55;
+                pipes.push({ x, y: groundY - 56, w: 56, h: 56, canBonus });
+            } else if (r < 0.16) {
+                const kinds = ['up', 'down', 'pyramid'];
+                const kind = kinds[Math.floor(Math.random() * kinds.length)];
+                const steps = 3 + Math.floor(Math.random() * 2);
+                stairs.push({ x, kind, steps, stepW: 34, stepH: 22 });
+            } else if (r < 0.21) {
+                const up = Math.random() < 0.5;
+                slopes.push({ x, w: 150, h: 54, up });
+            } else if (r < 0.41) {
+                const bh = 135 + Math.floor(Math.random() * 3) * 35;
+                blocks.push({ x, y: groundY - bh, w: 44, h: 44, hit: false });
+            } else if (r < 0.41 + DIFF_SETTINGS[difficulty].enemyRate * 0.55) {
+                const e1 = ['💣', '🔥', '⚡', '🚧', '🌵', '🐝'];
+                const e2 = ['☄️', '🌪️', '🧨', '💀', '👾', '😈'];
+                const list = currentStage === 1 ? e1 : e2;
+                enemies.push({
+                    x, y: groundY - 40 - (Math.random() < 0.35 ? 65 : 0),
+                    emoji: list[Math.floor(Math.random() * list.length)], r: 22
+                });
             }
-            const gravity = 1850;
-            player.vy += gravity * dt;
-            player.y += player.vy * dt;
 
-            // 穴の上にいるか判定
-            let overHole = false;
-            const pCenter = player.x + player.w * 0.5;
-            for (const h of holes) {
-                if (pCenter > h.x + 8 && pCenter < h.x + h.w - 8) {
-                    overHole = true;
-                    if (player.y + player.h >= groundY + 12 && !h.hit) {
-                        h.hit = true;
-                        hitCount++;
-                        score = Math.max(0, score - conf.penalty);
-                        invulnTimer = 0.8;
-                        playHitSound();
-                        addFloatingText(player.x, player.y - 20, `-${conf.penalty}`, "#ef4444");
-                        // 穴に落ちたら軽く復帰ジャンプ
-                        player.y = groundY - player.h;
-                        player.vy = -420;
-                        player.isGrounded = false;
+            // アイテムを毎回たっぷり出現させる（通常1〜2個、フィーバー中は3個）
+            if (r >= 0.41 + DIFF_SETTINGS[difficulty].enemyRate * 0.55 || Math.random() < 0.65) {
+                if (Math.random() < 0.28) {
+                    items.push({
+                        x, y: groundY - 46 - Math.random() * 140,
+                        emoji: '🍠', pts: 300, type: 'imo', size: 48
+                    });
+                } else {
+                    let pool = [
+                        { emoji: '🍰', pts: 300 }, { emoji: '🍩', pts: 250 }, { emoji: '🍪', pts: 200 },
+                        { emoji: '🍓', pts: 350 }, { emoji: '🍫', pts: 250 }, { emoji: '💰', pts: 400 },
+                        { emoji: '💵', pts: 400 }, { emoji: '💎', pts: 600 }, { emoji: '👑', pts: 800 }
+                    ];
+                    if (feverTimer > 0) {
+                        pool = [
+                            { emoji: '💎', pts: 700 }, { emoji: '👑', pts: 900 },
+                            { emoji: '🍰', pts: 400 }, { emoji: '🍠', pts: 350, type: 'imo' }
+                        ];
+                    }
+                    const count = feverTimer > 0 ? 3 : (Math.random() < 0.45 ? 2 : 1);
+                    for (let i = 0; i < count; i++) {
+                        const it = pool[Math.floor(Math.random() * pool.length)];
+                        items.push({
+                            x: x + i * 48 * dir,
+                            y: groundY - 46 - Math.random() * 145,
+                            emoji: it.emoji, pts: it.pts, type: it.type || 'normal', size: 46
+                        });
                     }
                 }
             }
+        }
 
-            // 地面との接地判定（穴の上でない場合）
-            if (!overHole && player.y + player.h >= groundY) {
-                player.y = groundY - player.h;
-                player.vy = 0;
-                player.isGrounded = true;
-                player.isJumping = false;
-                player.bobPhase += dt * 14;
-            } else if (overHole) {
-                player.isGrounded = false;
+        function update(dt) {
+            if (gameState !== 'playing') return;
+
+            if (happyTimer > 0) {
+                happyTimer -= dt;
+                if (happyTimer <= 0) showEnding();
+                return;
             }
 
-            // プラットフォーム（土管・ブロック・階段・坂道）の上に乗る・下から叩く判定
-            platforms.forEach(pl => {
-                if (!blockedByPipe) {
-                    pl.x -= speed * dt;
-                }
-                // 叩かれたブロックの跳ね返りアニメーション
-                if (pl.kind === 'block' && pl.bumpY < 0) {
-                    pl.bumpY = Math.min(0, pl.bumpY + 120 * dt);
-                }
-                // 舞ちゃんの足元の横幅と重なっているか（ブロック・階段にも乗りやすくする）
-                if (player.x + player.w - 10 >= pl.x && player.x + 10 <= pl.x + pl.w) {
-                    let topY = pl.y;
-                    if (pl.kind === 'slope') {
-                        const pFootX = Math.max(pl.x, Math.min(pl.x + pl.w, player.x + player.w * 0.5));
-                        const t = (pFootX - pl.x) / pl.w;
-                        topY = groundY - t * pl.h;
+            if (pipeTransition) {
+                pipeTransition.timer -= dt;
+                if (pipeTransition.timer <= 0) {
+                    if (pipeTransition.type === 'in') {
+                        pipeTransition = null;
+                        enterBonusStage();
+                    } else {
+                        pipeTransition = null;
                     }
-                    // 上から乗る判定
-                    if (player.vy >= 0 && player.y + player.h >= topY - 10 && player.y + player.h <= topY + 30) {
-                        player.y = topY - player.h;
-                        player.vy = 0;
-                        player.isGrounded = true;
-                        player.isJumping = false;
-                        player.bobPhase += dt * 14;
-                    }
-                    // 下からハテナブロックに頭をぶつける（叩く）判定
-                    else if (pl.kind === 'block' && player.vy < 0 && player.y <= pl.y + pl.h && player.y >= pl.y + pl.h - 26) {
-                        player.y = pl.y + pl.h;
-                        player.vy = 80; // 頭をぶつけて下に跳ね返る
-                        player.isJumping = false;
-                        if (!pl.hit) {
-                            pl.hit = true;
-                            pl.bumpY = -12;
-                            score += 50;
-                            itemsCollected++;
-                            playCoinSound();
-                            addFloatingText(pl.x + pl.w / 2, pl.y - 10, '+50', '#f59e0b');
-                        } else {
-                            pl.bumpY = -6;
+                }
+                return;
+            }
+
+            if (invulnTimer > 0) invulnTimer -= dt;
+            if (shakeTimer > 0) shakeTimer -= dt;
+            if (magnetTimer > 0) magnetTimer -= dt;
+            if (starInvulnTimer > 0) {
+                starInvulnTimer -= dt;
+                if (starInvulnTimer <= 0) startBGM(inBonus ? 'bonus' : feverTimer > 0 ? 'fever' : 'normal');
+            }
+            if (suGuardTimer > 0) suGuardTimer -= dt;
+            if (penaltySlowTimer > 0) penaltySlowTimer -= dt;
+            if (fashionBannerTimer > 0) {
+                fashionBannerTimer -= dt;
+                if (fashionBannerTimer <= 0) {
+                    document.getElementById('fashionCompleteBanner').classList.add('hidden');
+                    document.getElementById('fashionFlash').classList.add('hidden');
+                }
+            }
+            if (stationBannerTimer > 0) {
+                stationBannerTimer -= dt;
+                if (stationBannerTimer <= 0) document.getElementById('stationBanner').classList.add('hidden');
+            }
+            if (feverTimer > 0) {
+                feverTimer -= dt;
+                if (feverTimer <= 0) startBGM(inBonus ? 'bonus' : 'normal');
+            }
+
+            const baseSpeed = DIFF_SETTINGS[difficulty].speed;
+            const speed = baseSpeed * (penaltySlowTimer > 0 ? 0.55 : inBonus ? 1.25 : feverTimer > 0 ? 1.22 : 1.0);
+
+            let isBlocked = false;
+            if (!inBonus) {
+                const probeX = dir === 1 ? player.x + player.w : player.x - 4;
+                const probeW = 6;
+                for (const p of pipes) {
+                    if (player.y + player.h > p.y + 16 && player.y < p.y + p.h) {
+                        if (probeX + probeW > p.x && probeX < p.x + p.w) {
+                            isBlocked = true;
+                            break;
                         }
                     }
                 }
-            });
-            platforms = platforms.filter(pl => pl.x + pl.w > -80);
-
-            // 雲移動
-            for (const c of clouds) {
-                c.x -= c.speed * dt;
-                if (c.x < -120) c.x = canvasWidth + 100;
-            }
-
-            // スポーン管理（ゴール直前は出さない）
-            if (!blockedByPipe && progress < 0.93) {
-                spawnTimer -= dt;
-                if (spawnTimer <= 0) {
-                    spawnHazard();
-                    spawnTimer = conf.obstacleFreq * (0.75 + Math.random() * 0.6);
-                }
-                itemTimer -= dt;
-                if (itemTimer <= 0) {
-                    spawnItem();
-                    itemTimer = 0.9 + Math.random() * 0.8;
-                }
-            }
-
-            // 穴の移動
-            if (!blockedByPipe) {
-                holes.forEach(h => h.x -= speed * dt);
-            }
-            holes = holes.filter(h => h.x + h.w > -50);
-
-            // 障害物・敵の移動と当たり判定
-            obstacles.forEach(o => {
-                o.x -= ((blockedByPipe ? 0 : speed) + o.extraSpeed) * dt;
-                if (!o.hit && invulnTimer <= 0) {
-                    const pad = 10;
-                    if (player.x + pad < o.x + o.w - 4 &&
-                        player.x + player.w - pad > o.x + 4 &&
-                        player.y + pad < o.y + o.h - 4 &&
-                        player.y + player.h - pad > o.y + 4) {
-                        o.hit = true;
-                        hitCount++;
-                        score = Math.max(0, score - conf.penalty);
-                        invulnTimer = 0.7;
-                        playHitSound();
-                        addFloatingText(o.x, o.y - 20, `-${conf.penalty}`, "#ef4444");
+                if (!isBlocked) {
+                    for (const st of stairs) {
+                        const totalCols = st.kind === 'pyramid' ? st.steps * 2 - 1 : st.steps;
+                        for (let i = 0; i < totalCols; i++) {
+                            let colH = 0;
+                            if (st.kind === 'up') colH = (i + 1) * st.stepH;
+                            else if (st.kind === 'down') colH = (totalCols - i) * st.stepH;
+                            else colH = (i < st.steps ? i + 1 : totalCols - i) * st.stepH;
+                            const sx = st.x + i * st.stepW;
+                            const sy = groundY - colH;
+                            if (player.y + player.h > sy + 14 && player.y < groundY) {
+                                if (probeX + probeW > sx && probeX < sx + st.stepW) {
+                                    isBlocked = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (isBlocked) break;
                     }
                 }
-            });
-            obstacles = obstacles.filter(o => o.x + o.w > -60);
+            }
+            const scrollSpeed = isBlocked ? 0 : speed;
+            bgOffset += scrollSpeed * dt * dir;
 
-            // アイテムの移動と取得判定
+            if (inBonus) {
+                bonusTimer -= dt;
+                document.getElementById('bonusCountdown').textContent = `のこり ${Math.max(0, bonusTimer).toFixed(1)}秒`;
+                if (bonusTimer <= 0) exitBonusStage();
+            } else {
+                if (!isBlocked) elapsed += dt;
+                const progress = Math.min(1, elapsed / GOAL_TIME_SEC);
+                const remKm = Math.max(0, TOTAL_KM * (1 - progress));
+                document.getElementById('progressBar').style.width = `${progress * 100}%`;
+                document.getElementById('distText').textContent = `あと ${remKm.toFixed(1)}km`;
+
+                const list = currentStage === 1 ? STATIONS_FWD : STATIONS_BWD;
+                const nextIdx = Math.min(list.length - 1, Math.floor(progress * list.length));
+                if (nextIdx > currentStationIdx) {
+                    currentStationIdx = nextIdx;
+                    const stName = list[nextIdx];
+                    if (currentStage === 2 && (stName === '舞ちゃん家' || stName === '布田')) {
+                        document.getElementById('stationBanner').classList.add('hidden');
+                        stationBannerTimer = 0;
+                    } else {
+                        document.getElementById('stationNameText').textContent = stName;
+                        document.getElementById('stationTipText').textContent = (currentStage === 2 && stName === '永福町')
+                            ? '🏠 もうすぐ舞ちゃん家！'
+                            : (STATION_TIPS[stName] || '🚃 がんばれ舞ちゃん！');
+                        document.getElementById('stationBanner').classList.remove('hidden');
+                        stationBannerTimer = 2.8;
+                    }
+                }
+
+                // 中ボスの出現（進行度65%で1回登場）
+                if (!bossSpawned && progress >= 0.65) {
+                    bossSpawned = true;
+                    bossObj = {
+                        x: dir === 1 ? canvasWidth - 110 : 110,
+                        y: groundY - 95,
+                        hp: currentStage === 1 ? 2 : 3,
+                        emoji: currentStage === 1 ? '👹' : '🐲',
+                        baseY: groundY - 95,
+                        escapeTimer: 10.0,
+                        escaping: false
+                    };
+                    addFloatingText(canvasWidth / 2, groundY - 150, '⚠️ 中ボス出現！オナラでたおせ！', '#ef4444', 22);
+                    playSE('G2', 0.25, 'sawtooth');
+                }
+
+                if (bossObj) {
+                    bossObj.escapeTimer -= dt;
+                    if (bossObj.escapeTimer <= 0 && !bossObj.escaping) {
+                        bossObj.escaping = true;
+                        addFloatingText(bossObj.x, bossObj.y - 50, '💨 中ボスが にげだした！', '#94a3b8', 22);
+                    }
+                    if (bossObj.escaping) {
+                        bossObj.x += dir * 320 * dt;
+                        bossObj.y -= 140 * dt;
+                        if (bossObj.x < -120 || bossObj.x > canvasWidth + 120 || bossObj.y < -120) {
+                            bossObj = null;
+                        }
+                    } else {
+                        bossObj.y = bossObj.baseY + Math.sin(elapsed * 3) * 32;
+                        const bDist = Math.hypot((player.x + player.w / 2) - bossObj.x, (player.y + player.h / 2) - bossObj.y);
+                        if (bDist < 52) {
+                            if (starInvulnTimer > 0) {
+                                bossObj.hp = 0;
+                                score += 1500;
+                                addFloatingText(bossObj.x, bossObj.y - 50, '🌟 撃退 +1500!!', '#eab308', 24);
+                                bossObj = null;
+                            } else {
+                                takeDamage(300, '👹 中ボス!');
+                            }
+                        }
+                    }
+                }
+
+                if (progress >= 1 && !bossObj) {
+                    happyTimer = 1.6;
+                    addFloatingText(canvasWidth / 2, groundY - 120, '🎉 ゴール!! 🎉', '#ec4899', 30);
+                    playSE('C5', 0.15, 'triangle');
+                    setTimeout(() => playSE('E5', 0.15, 'triangle'), 120);
+                    setTimeout(() => playSE('G5', 0.25, 'triangle'), 240);
+                    return;
+                }
+            }
+
+            // プレイヤーの重力・着地
+            const gravity = jumpHeld && player.vy < 0 ? 900 : 1450;
+            player.vy += gravity * dt;
+            player.y += player.vy * dt;
+            if (player.y >= groundY - player.h) {
+                player.y = groundY - player.h;
+                player.vy = 0;
+                player.onGround = true;
+                player.jumpCount = 0;
+            } else {
+                player.onGround = false;
+            }
+
+            // アイテム・障害物のスポーン
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnEntity();
+                spawnTimer = inBonus ? 0.30 : (0.65 + Math.random() * 0.45);
+            }
+
+            // アイテム更新＆マグネット回収
             items.forEach(it => {
-                if (!blockedByPipe) {
-                    it.x -= speed * dt;
-                }
-                if (!it.collected) {
-                    if (player.x < it.x + it.w &&
-                        player.x + player.w > it.x &&
-                        player.y < it.y + it.h &&
-                        player.y + player.h > it.y) {
-                        it.collected = true;
-                        itemsCollected++;
-                        score += it.pts;
-                        playCoinSound();
-                        addFloatingText(it.x, it.y - 10, it.label, it.color);
+                if (magnetTimer > 0) {
+                    const tx = player.x + player.w / 2;
+                    const ty = player.y + player.h / 2;
+                    const dx = tx - it.x;
+                    const dy = ty - it.y;
+                    const d = Math.hypot(dx, dy) || 1;
+                    if (d < 340) {
+                        it.x += (dx / d) * 520 * dt;
+                        it.y += (dy / d) * 520 * dt;
+                        return;
                     }
                 }
+                it.x -= dir * scrollSpeed * dt;
             });
-            items = items.filter(it => !it.collected && it.x + it.w > -40);
-
-            // 浮き文字更新
-            particles.forEach(p => {
-                p.y += p.vy * dt;
-                p.life -= dt * 1.4;
+            items = items.filter(it => {
+                const dist = Math.hypot((player.x + player.w / 2) - it.x, (player.y + player.h / 2) - it.y);
+                if (dist < 38) {
+                    const mult = feverTimer > 0 ? 1.5 : 1.0;
+                    score += Math.round(it.pts * mult);
+                    itemsCollected++;
+                    itemCounts[it.emoji] = (itemCounts[it.emoji] || 0) + 1;
+                    combo++;
+                    if (it.type === 'imo') {
+                        if (fartStock < MAX_FART_STOCK) {
+                            fartStock++;
+                            updateFartUI();
+                            addFloatingText(it.x, it.y - 16, '🍠 オナラ+1!', '#f59e0b', 18);
+                        } else {
+                            score += 200;
+                            addFloatingText(it.x, it.y - 16, '🍠 +200!', '#f59e0b', 18);
+                        }
+                    } else {
+                        addFloatingText(it.x, it.y - 16, `${it.emoji} +${Math.round(it.pts * mult)}`, '#ec4899', 16);
+                    }
+                    if (combo === 10 && feverTimer <= 0) {
+                        feverTimer = 6.0;
+                        startBGM('fever');
+                        addFloatingText(canvasWidth / 2, groundY - 160, '🌈 10コンボ FEVER!!', '#d946ef', 24);
+                    }
+                    if (combo >= 20) unlockTrophy('combo15');
+                    playSE('E5', 0.06, 'sine');
+                    return false;
+                }
+                return it.x > -100 && it.x < canvasWidth + 100;
             });
-            particles = particles.filter(p => p.life > 0);
 
-            updateHUD();
+            // 電車イベント
+            if (!inBonus) {
+                trainTimer -= dt;
+                if (trainTimer <= 0 && !trainObj) {
+                    trainObj = {
+                        x: dir === 1 ? canvasWidth + 40 : -320,
+                        y: groundY - 56,
+                        w: 280,
+                        h: 56
+                    };
+                    trainTimer = 14 + Math.random() * 8;
+                }
+                if (trainObj) {
+                    trainObj.x -= dir * (speed * 1.45) * dt;
+                    if (player.x + player.w > trainObj.x && player.x < trainObj.x + trainObj.w) {
+                        if (player.vy >= 0 && player.y + player.h <= trainObj.y + 22 && player.y + player.h >= trainObj.y - 12) {
+                            player.y = trainObj.y - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                            player.jumpCount = 0;
+                        } else if (player.y + player.h > trainObj.y + 22 && player.y < trainObj.y + trainObj.h) {
+                            takeDamage(300, '🚃 ぶつかった！');
+                        }
+                    }
+                    if (trainObj.x < -360 || trainObj.x > canvasWidth + 360) trainObj = null;
+                }
+            }
+
+            // 土管更新
+            pipes.forEach(p => { p.x -= dir * scrollSpeed * dt; });
+            pipes = pipes.filter(p => {
+                if (player.x + player.w - 6 > p.x && player.x + 6 < p.x + p.w) {
+                    if (player.vy >= 0 && player.y + player.h <= p.y + 22 && player.y + player.h >= p.y - 12) {
+                        player.y = p.y - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                        player.jumpCount = 0;
+                    }
+                }
+                return p.x > -100 && p.x < canvasWidth + 100;
+            });
+            updatePipeBtnUI();
+
+            // 階段更新（左右どちらの進行方向でも画面外へ抜けたら消えるように判定）
+            stairs.forEach(st => { st.x -= dir * scrollSpeed * dt; });
+            stairs = stairs.filter(st => {
+                const totalCols = st.kind === 'pyramid' ? st.steps * 2 - 1 : st.steps;
+                const totalW = totalCols * st.stepW;
+                for (let i = 0; i < totalCols; i++) {
+                    let colH = 0;
+                    if (st.kind === 'up') colH = (i + 1) * st.stepH;
+                    else if (st.kind === 'down') colH = (totalCols - i) * st.stepH;
+                    else colH = (i < st.steps ? i + 1 : totalCols - i) * st.stepH;
+                    const sx = st.x + i * st.stepW;
+                    const sy = groundY - colH;
+                    if (player.x + player.w - 6 > sx && player.x + 6 < sx + st.stepW) {
+                        if (player.vy >= 0 && player.y + player.h <= sy + 24 && player.y + player.h >= sy - 14) {
+                            player.y = sy - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                            player.jumpCount = 0;
+                        }
+                    }
+                }
+                return st.x + totalW > -140 && st.x < canvasWidth + 140;
+            });
+
+            slopes.forEach(sl => { sl.x -= dir * scrollSpeed * dt; });
+            slopes = slopes.filter(sl => {
+                const cx = player.x + player.w / 2;
+                if (cx >= sl.x && cx <= sl.x + sl.w) {
+                    const t = Math.max(0, Math.min(1, (cx - sl.x) / sl.w));
+                    const sy = sl.up ? groundY - sl.h * t : groundY - sl.h * (1 - t);
+                    if (player.vy >= 0 && player.y + player.h >= sy - 12 && player.y + player.h <= groundY + 12) {
+                        player.y = sy - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                        player.jumpCount = 0;
+                    }
+                }
+                return sl.x + sl.w > -120 && sl.x < canvasWidth + 120;
+            });
+
+            blocks.forEach(b => { b.x -= dir * scrollSpeed * dt; });
+            blocks = blocks.filter(b => {
+                if (!b.hit && player.x + player.w > b.x && player.x < b.x + b.w &&
+                    player.y <= b.y + b.h && player.y >= b.y + 10 && player.vy < 0) {
+                    b.hit = true;
+                    player.vy = 80;
+                    score += 500;
+                    addFloatingText(b.x + b.w / 2, b.y - 16, '+500!', '#f59e0b', 20);
+
+                    const blockRoll = Math.random();
+                    if (blockRoll < 0.22) {
+                        starInvulnTimer = 5.0;
+                        startBGM('star');
+                        score += 500;
+                        itemsCollected++;
+                        itemCounts['🌟'] = (itemCounts['🌟'] || 0) + 1;
+                        addFloatingText(b.x + b.w / 2, b.y - 52, '🌟 5秒むてき! +500', '#eab308', 22);
+                    } else if (blockRoll < 0.44) {
+                        magnetTimer = 6.0;
+                        score += 200;
+                        itemsCollected++;
+                        itemCounts['🧲'] = (itemCounts['🧲'] || 0) + 1;
+                        addFloatingText(b.x + b.w / 2, b.y - 52, '🧲 マグネットON! +200', '#ef4444', 22);
+                    } else {
+                        const specials = ['💄', '👗', '👠', '💅'];
+                        const uncollected = specials.filter(em => !collectedFashion[em]);
+                        const pool = uncollected.length > 0 ? uncollected : specials;
+                        const sp = pool[Math.floor(Math.random() * pool.length)];
+                        itemsCollected++;
+                        itemCounts[sp] = (itemCounts[sp] || 0) + 1;
+                        score += 1000;
+                        collectedFashion[sp] = true;
+                        shakeTimer = Math.max(shakeTimer, 0.25);
+                        fashionPopups.push({
+                            x: b.x + b.w / 2,
+                            y: b.y - 40,
+                            emoji: sp,
+                            life: 1.5,
+                            maxLife: 1.5
+                        });
+                        addFloatingText(b.x + b.w / 2, b.y - 95, `✨ ${sp} GET! +1000 ✨`, '#ec4899', 28);
+                        const allDone = FASHION_ITEMS.every(em => collectedFashion[em]);
+                        if (allDone && !fashionCompBonusDone) {
+                            fashionCompBonusDone = true;
+                            score += 10000;
+                            fashionBannerTimer = 2.8;
+                            shakeTimer = 0.55;
+                            document.getElementById('fashionCompleteBanner').classList.remove('hidden');
+                            document.getElementById('fashionFlash').classList.remove('hidden');
+                            addFloatingText(canvasWidth / 2, groundY - 170, '👑 オシャレコンプ +10000!!', '#facc15', 28);
+                            playSE('C5', 0.12, 'triangle');
+                            setTimeout(() => playSE('E5', 0.12, 'triangle'), 100);
+                            setTimeout(() => playSE('G5', 0.12, 'triangle'), 200);
+                            setTimeout(() => playSE('C6', 0.35, 'triangle'), 300);
+                        }
+                        updateFashionUI();
+                    }
+                    playSE('G5', 0.12, 'triangle');
+                }
+                return b.x > -100 && b.x < canvasWidth + 100;
+            });
+
+            enemies.forEach(e => { e.x -= dir * (scrollSpeed > 0 ? scrollSpeed * 1.1 : speed * 0.35) * dt; });
+            enemies = enemies.filter(e => {
+                const dist = Math.hypot((player.x + player.w / 2) - e.x, (player.y + player.h / 2) - e.y);
+                if (dist < e.r + 18) {
+                    if (starInvulnTimer > 0) {
+                        score += 200;
+                        addFloatingText(e.x, e.y - 16, '✨ +200', '#eab308', 18);
+                        return false;
+                    }
+                    takeDamage(200, 'いたっ！');
+                    return false;
+                }
+                return e.x > -100 && e.x < canvasWidth + 100;
+            });
+
+            fartClouds.forEach(f => { f.x += f.vx * dt; f.life -= dt; });
+            fartClouds = fartClouds.filter(f => {
+                enemies = enemies.filter(e => {
+                    if (Math.hypot(f.x - e.x, f.y - e.y) < f.r + e.r) {
+                        score += 300;
+                        totalFartKills++;
+                        if (totalFartKills >= 10) unlockTrophy('fart10');
+                        addFloatingText(e.x, e.y - 16, '💨 +300!', '#f59e0b', 18);
+                        return false;
+                    }
+                    return true;
+                });
+                if (bossObj && Math.hypot(f.x - bossObj.x, f.y - bossObj.y) < f.r + 45) {
+                    bossObj.hp--;
+                    addFloatingText(bossObj.x, bossObj.y - 30, '💥 命中!', '#ef4444', 20);
+                    if (bossObj.hp <= 0) {
+                        score += 1500;
+                        addFloatingText(bossObj.x, bossObj.y - 50, '🎉 撃退 +1500!!', '#f59e0b', 24);
+                        bossObj = null;
+                    }
+                    return false;
+                }
+                return f.life > 0;
+            });
+
+            floatingTexts.forEach(t => { t.y -= 35 * dt; t.life -= dt * 1.1; });
+            floatingTexts = floatingTexts.filter(t => t.life > 0);
+            fashionPopups.forEach(p => { p.y -= 48 * dt; p.life -= dt; });
+            fashionPopups = fashionPopups.filter(p => p.life > 0);
+
+            document.getElementById('scoreText').textContent = score;
+            document.getElementById('heartsDisplay').textContent = '❤️'.repeat(hp) + '🤍'.repeat(Math.max(0, maxHp - hp));
+            const cb = document.getElementById('comboBadge');
+            if (combo >= 2) { cb.classList.remove('hidden'); cb.textContent = `🔥 ${combo}コンボ`; } else { cb.classList.add('hidden'); }
+            document.getElementById('magnetBadge').classList.toggle('hidden', magnetTimer <= 0);
+            document.getElementById('starBadge').classList.toggle('hidden', starInvulnTimer <= 0);
+            document.getElementById('feverBadge').classList.toggle('hidden', feverTimer <= 0);
         }
 
-        // 描画処理
         function draw() {
-            // 現在の駅に応じた背景テーマ
-            const theme = STATIONS[Math.min(currentStationIdx, STATIONS.length - 1)];
-
-            // 空のグラデーション
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-            skyGrad.addColorStop(0, theme.skyTop);
-            skyGrad.addColorStop(0.6, theme.skyMid);
-            skyGrad.addColorStop(1, theme.skyBot);
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-            // 雲
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            for (const c of clouds) {
-                ctx.beginPath();
-                ctx.arc(c.x, c.y, 22 * c.scale, 0, Math.PI * 2);
-                ctx.arc(c.x + 20 * c.scale, c.y - 10 * c.scale, 26 * c.scale, 0, Math.PI * 2);
-                ctx.arc(c.x + 42 * c.scale, c.y, 20 * c.scale, 0, Math.PI * 2);
-                ctx.fill();
+            ctx.save();
+            if (shakeTimer > 0) {
+                ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
             }
 
-            // 遠くの街並みシルエット（東京・京王線沿線のイメージ）
-            ctx.fillStyle = theme.bldg;
-            const bldgCount = Math.ceil(canvasWidth / 90) + 2;
-            const bOffset = (worldDistance * 0.2) % 90;
-            for (let i = 0; i < bldgCount; i++) {
-                const bx = i * 90 - bOffset;
-                const bh = 60 + ((i * 37) % 70);
-                ctx.fillRect(bx, groundY - bh, 70, bh);
-            }
-
-            // 地面描画（穴を除外して描く）
-            ctx.fillStyle = theme.groundTop; // 草地
-            ctx.fillRect(0, groundY, canvasWidth, 16);
-            ctx.fillStyle = '#d97706'; // 土
-            ctx.fillRect(0, groundY + 16, canvasWidth, canvasHeight - groundY);
-
-            // レンガ風の模様
-            ctx.fillStyle = '#b45309';
-            for (let x = -bgOffset; x < canvasWidth + 60; x += 60) {
-                ctx.fillRect(x, groundY + 26, 28, 14);
-                ctx.fillRect(x + 30, groundY + 46, 28, 14);
-            }
-
-            // 穴の描画
-            for (const h of holes) {
-                ctx.fillStyle = '#1e1b4b';
-                ctx.fillRect(h.x, groundY, h.w, canvasHeight - groundY);
-                // 穴のフチ
-                ctx.fillStyle = '#92400e';
-                ctx.fillRect(h.x - 4, groundY, 6, 20);
-                ctx.fillRect(h.x + h.w - 2, groundY, 6, 20);
-            }
-
-            // 坂道・階段・土管・ブロックの描画
-            for (const pl of platforms) {
-                if (pl.kind === 'pipe') {
-                    ctx.fillStyle = '#22c55e';
-                    ctx.strokeStyle = '#14532d';
-                    ctx.lineWidth = 3;
-                    ctx.fillRect(pl.x + 4, pl.y + 18, pl.w - 8, pl.h - 18);
-                    ctx.strokeRect(pl.x + 4, pl.y + 18, pl.w - 8, pl.h - 18);
-                    ctx.fillStyle = '#4ade80';
-                    ctx.fillRect(pl.x, pl.y, pl.w, 20);
-                    ctx.strokeRect(pl.x, pl.y, pl.w, 20);
-                } else if (pl.kind === 'block') {
-                    const drawY = pl.y + (pl.bumpY || 0);
-                    ctx.fillStyle = pl.hit ? '#a8a29e' : '#f59e0b';
-                    ctx.strokeStyle = pl.hit ? '#57534e' : '#78350f';
-                    ctx.lineWidth = 3;
-                    ctx.fillRect(pl.x, drawY, pl.w, pl.h);
-                    ctx.strokeRect(pl.x, drawY, pl.w, pl.h);
-                    if (!pl.hit) {
-                        ctx.fillStyle = '#fffbeb';
-                        ctx.font = 'bold 26px "M PLUS Rounded 1c", sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('?', pl.x + pl.w / 2, drawY + pl.h / 2 + 2);
-                    }
-                } else if (pl.kind === 'stair') {
-                    ctx.fillStyle = '#a16207';
-                    ctx.strokeStyle = '#451a03';
-                    ctx.lineWidth = 3;
-                    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-                    ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-                } else if (pl.kind === 'slope') {
-                    ctx.fillStyle = '#65a30d';
-                    ctx.strokeStyle = '#365314';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.moveTo(pl.x, groundY);
-                    ctx.lineTo(pl.x + pl.w, groundY - pl.h);
-                    ctx.lineTo(pl.x + pl.w, groundY);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.stroke();
-                }
-            }
-
-            // ゴール手前に派手なすーさん家＋すーさんが待っている演出
-            if (progress > 0.85) {
-                const goalX = player.x + (1.0 - progress) * goalWorldDistance;
-                // 紙吹雪エフェクト
-                const colors = ['#ec4899', '#38bdf8', '#facc15', '#4ade80', '#a855f7'];
-                for (let i = 0; i < 16; i++) {
-                    ctx.fillStyle = colors[i % colors.length];
-                    const cx = goalX - 60 + ((i * 29 + performance.now() * 0.08) % 240);
-                    const cy = groundY - 220 + ((i * 43 + performance.now() * 0.12) % 220);
-                    ctx.fillRect(cx, cy, 8, 8);
-                }
-                // 大きな家
-                ctx.font = '150px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'bottom';
-                ctx.fillText('🏡', goalX + 70, groundY + 14);
-                // 旗とガーランド風看板
-                ctx.fillStyle = '#ec4899';
-                ctx.fillRect(goalX - 10, groundY - 195, 160, 38);
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 4;
-                ctx.strokeRect(goalX - 10, groundY - 195, 160, 38);
-                ctx.font = 'bold 20px "M PLUS Rounded 1c", sans-serif';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText('🎉 すーさん家 🎉', goalX + 70, groundY - 168);
-
-                // 手を振って待っているすーさん
-                // 手を振って待っているすーさん（添付画像再現SVG）
-                const wave = Math.sin(performance.now() * 0.01) * 6;
-                if (suImg.complete && suImg.naturalWidth > 0) {
-                    ctx.drawImage(suImg, goalX - 58, groundY - 82 + wave * 0.4, 76, 82);
+            if (inBonus) {
+                const hue = (performance.now() * 0.08) % 360;
+                const g = ctx.createLinearGradient(0, 0, canvasWidth, canvasHeight);
+                g.addColorStop(0, `hsl(${hue}, 85%, 78%)`);
+                g.addColorStop(0.5, `hsl(${(hue + 90) % 360}, 85%, 78%)`);
+                g.addColorStop(1, `hsl(${(hue + 180) % 360}, 85%, 78%)`);
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            } else {
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+                if (currentStage === 1) {
+                    skyGrad.addColorStop(0, weather === 'rain' ? '#94a3b8' : '#7dd3fc');
+                    skyGrad.addColorStop(1, '#fef9c3');
                 } else {
-                    // Safari等でSVG未デコード時のフォールバック描画
-                    ctx.fillStyle = '#18181b';
-                    ctx.fillRect(goalX - 42, groundY - 40, 44, 40);
-                    ctx.fillStyle = '#f9efe7';
+                    skyGrad.addColorStop(0, '#1e1b4b');
+                    skyGrad.addColorStop(1, '#4c1d95');
+                }
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+                if (currentStage === 1) {
+                    ctx.fillStyle = '#fde047';
                     ctx.beginPath();
-                    ctx.arc(goalX - 20, groundY - 56, 20, 0, Math.PI * 2);
+                    ctx.arc(canvasWidth * 0.84, canvasHeight * 0.18, 34, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(canvasWidth * 0.2, canvasHeight * 0.18, 28, 0, Math.PI * 2);
                     ctx.fill();
                 }
-                ctx.font = 'bold 14px "M PLUS Rounded 1c", sans-serif';
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = '#0284c7';
-                ctx.lineWidth = 3;
-                ctx.strokeText('おかえりー！', goalX - 20, groundY - 86 + wave * 0.4);
-                ctx.fillText('おかえりー！', goalX - 20, groundY - 86 + wave * 0.4);
+
+                const cloudScroll = ((bgOffset * 0.15) % (canvasWidth + 200) + (canvasWidth + 200)) % (canvasWidth + 200);
+                ctx.fillStyle = currentStage === 1 ? 'rgba(255,255,255,0.88)' : 'rgba(203,213,225,0.22)';
+                for (let i = 0; i < 4; i++) {
+                    const cx = ((i * 260 - cloudScroll) % (canvasWidth + 200) + (canvasWidth + 200)) % (canvasWidth + 200) - 80;
+                    const cy = 65 + (i % 2) * 38;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+                    ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2);
+                    ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = currentStage === 1 ? '#86efac' : '#1e293b';
+                const hillW = 240;
+                const hillShift = ((bgOffset * 0.2) % hillW + hillW) % hillW;
+                for (let x = -hillW; x < canvasWidth + hillW; x += hillW) {
+                    ctx.beginPath();
+                    ctx.arc(x - hillShift + hillW / 2, groundY, 130, Math.PI, 0);
+                    ctx.fill();
+                }
+
+                const bldgW = 90;
+                const bldgCount = Math.ceil(canvasWidth / bldgW) + 3;
+                const bldgShift = ((bgOffset * 0.45) % bldgW + bldgW) % bldgW;
+                for (let i = -1; i < bldgCount; i++) {
+                    const idx = Math.floor(bgOffset * 0.45 / bldgW) + i;
+                    const bx = i * bldgW - bldgShift;
+                    const bh = 65 + (Math.abs(idx * 37) % 85);
+                    ctx.fillStyle = currentStage === 1
+                        ? (idx % 3 === 0 ? '#fecdd3' : idx % 3 === 1 ? '#e0f2fe' : '#fef3c7')
+                        : (idx % 2 === 0 ? '#334155' : '#1e1b4b');
+                    ctx.fillRect(bx + 6, groundY - bh, bldgW - 12, bh);
+                    ctx.fillStyle = currentStage === 1 ? '#ffffff' : '#fde047';
+                    for (let wy = groundY - bh + 12; wy < groundY - 18; wy += 20) {
+                        ctx.fillRect(bx + 16, wy, 10, 10);
+                        ctx.fillRect(bx + 36, wy, 10, 10);
+                        if (bldgW > 70) ctx.fillRect(bx + 56, wy, 10, 10);
+                    }
+                }
+
+                if (weather === 'rain') {
+                    ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+                    ctx.lineWidth = 1.5;
+                    for (let i = 0; i < 18; i++) {
+                        const rx = (i * 53 + performance.now() * 0.25) % canvasWidth;
+                        const ry = (i * 71 + performance.now() * 0.55) % groundY;
+                        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 16); ctx.stroke();
+                    }
+                } else if (weather === 'snow') {
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    for (let i = 0; i < 20; i++) {
+                        const sx = (i * 67 + Math.sin(performance.now() * 0.002 + i) * 20) % canvasWidth;
+                        const sy = (i * 59 + performance.now() * 0.08) % groundY;
+                        ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
             }
 
-            // アイテム描画（大きくした）
+            ctx.fillStyle = currentStage === 1 ? '#84cc16' : '#065f46';
+            ctx.fillRect(0, groundY, canvasWidth, 16);
+            ctx.fillStyle = currentStage === 1 ? '#b45309' : '#334155';
+            ctx.fillRect(0, groundY + 16, canvasWidth, canvasHeight - groundY - 16);
+
+            const progress = Math.min(1, elapsed / GOAL_TIME_SEC);
+            if (!inBonus && progress >= 0.90) {
+                const gx = dir === 1 ? canvasWidth - (progress - 0.90) * 10 * (canvasWidth * 0.55) : (progress - 0.90) * 10 * (canvasWidth * 0.55) - 120;
+                if (currentStage === 1) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(gx - 12, groundY - 142, 164, 18);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(gx, groundY - 124, 140, 124);
+                    ctx.strokeRect(gx, groundY - 124, 140, 124);
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(gx + 14, groundY - 106, 48, 38);
+                    ctx.fillRect(gx + 78, groundY - 106, 48, 38);
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(gx + 54, groundY - 52, 32, 52);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '900 13px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText("SU'S HOUSE", gx + 70, groundY - 150);
+                } else {
+                    ctx.fillStyle = '#fdf2f8';
+                    ctx.strokeStyle = '#ec4899';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(gx, groundY - 210, 150, 210);
+                    ctx.strokeRect(gx, groundY - 210, 150, 210);
+                    ctx.fillStyle = '#ec4899';
+                    ctx.fillRect(gx - 8, groundY - 222, 166, 16);
+                    for (let ry = 0; ry < 4; ry++) {
+                        for (let cx = 0; cx < 3; cx++) {
+                            ctx.fillStyle = (ry + cx) % 2 === 0 ? '#fde047' : '#bae6fd';
+                            ctx.fillRect(gx + 16 + cx * 42, groundY - 190 + ry * 36, 30, 20);
+                        }
+                    }
+                    ctx.fillStyle = '#be185d';
+                    ctx.fillRect(gx + 50, groundY - 46, 50, 46);
+                    ctx.fillStyle = '#f472b6';
+                    ctx.font = '900 13px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('舞ちゃんタワー', gx + 75, groundY - 230);
+                }
+            }
+
+            for (const sl of slopes) {
+                ctx.fillStyle = currentStage === 2 ? '#059669' : '#84cc16';
+                ctx.beginPath();
+                ctx.moveTo(sl.x, groundY);
+                if (sl.up) {
+                    ctx.lineTo(sl.x + sl.w, groundY - sl.h);
+                    ctx.lineTo(sl.x + sl.w, groundY);
+                } else {
+                    ctx.lineTo(sl.x, groundY - sl.h);
+                    ctx.lineTo(sl.x + sl.w, groundY);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = currentStage === 2 ? '#047857' : '#365314';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            for (const st of stairs) {
+                const totalCols = st.kind === 'pyramid' ? st.steps * 2 - 1 : st.steps;
+                for (let i = 0; i < totalCols; i++) {
+                    let colH = 0;
+                    if (st.kind === 'up') colH = (i + 1) * st.stepH;
+                    else if (st.kind === 'down') colH = (totalCols - i) * st.stepH;
+                    else colH = (i < st.steps ? i + 1 : totalCols - i) * st.stepH;
+                    const sx = st.x + i * st.stepW;
+                    const sy = groundY - colH;
+                    ctx.fillStyle = currentStage === 2 ? '#64748b' : '#d97706';
+                    ctx.strokeStyle = currentStage === 2 ? '#1e293b' : '#78350f';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(sx, sy, st.stepW, colH);
+                    ctx.strokeRect(sx, sy, st.stepW, colH);
+                }
+            }
+
+            for (const p of pipes) {
+                ctx.fillStyle = p.canBonus && bonusEntriesLeft > 0 ? '#10b981' : '#16a34a';
+                ctx.strokeStyle = '#14532d';
+                ctx.lineWidth = 3;
+                ctx.fillRect(p.x + 6, p.y + 16, p.w - 12, p.h - 16);
+                ctx.strokeRect(p.x + 6, p.y + 16, p.w - 12, p.h - 16);
+                ctx.fillStyle = p.canBonus && bonusEntriesLeft > 0 ? '#34d399' : '#22c55e';
+                ctx.fillRect(p.x, p.y, p.w, 18);
+                ctx.strokeRect(p.x, p.y, p.w, 18);
+                if (p.canBonus && bonusEntriesLeft > 0) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('★ボーナス', p.x + p.w / 2, p.y - 6);
+                }
+            }
+
+            for (const b of blocks) {
+                ctx.fillStyle = b.hit ? '#9ca3af' : '#f59e0b';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 3;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.strokeRect(b.x, b.y, b.w, b.h);
+                if (!b.hit) {
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '900 22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('?', b.x + b.w / 2, b.y + 30);
+                }
+            }
+
+            if (trainObj) {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = '#db2777';
+                ctx.lineWidth = 4;
+                ctx.fillRect(trainObj.x, trainObj.y, trainObj.w, trainObj.h);
+                ctx.strokeRect(trainObj.x, trainObj.y, trainObj.w, trainObj.h);
+                ctx.fillStyle = '#38bdf8';
+                for (let i = 0; i < 6; i++) {
+                    ctx.fillRect(trainObj.x + 18 + i * 42, trainObj.y + 12, 28, 22);
+                }
+            }
+
+            // アイテムの描画
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             for (const it of items) {
-                ctx.font = '46px sans-serif';
-                const floatY = Math.sin(performance.now() * 0.006 + it.x) * 6;
-                ctx.fillText(it.emoji, it.x + it.w / 2, it.y + it.h / 2 + floatY);
+                ctx.font = `${it.size || 40}px serif`;
+                ctx.fillText(it.emoji, it.x, it.y);
             }
 
-            // 障害物・敵描画（大きくした）
-            for (const o of obstacles) {
-                ctx.font = '52px sans-serif';
-                ctx.fillText(o.emoji, o.x + o.w / 2, o.y + o.h / 2);
+            // 敵の描画
+            for (const e of enemies) {
+                ctx.font = '38px serif';
+                ctx.fillText(e.emoji, e.x, e.y);
             }
 
-            // 舞ちゃん描画（右向きに反転）
-            const bob = player.isGrounded ? Math.sin(player.bobPhase) * 3 : 0;
-            ctx.save();
-            if (invulnTimer > 0 && Math.floor(invulnTimer * 15) % 2 === 0) {
-                ctx.globalAlpha = 0.5;
+            // 中ボスの描画
+            if (bossObj) {
+                ctx.font = '76px serif';
+                ctx.fillText(bossObj.emoji, bossObj.x, bossObj.y);
+                if (!bossObj.escaping) {
+                    const maxBossHp = currentStage === 1 ? 2 : 3;
+                    ctx.fillStyle = '#1f2937';
+                    ctx.fillRect(bossObj.x - 32, bossObj.y - 54, 64, 10);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(bossObj.x - 30, bossObj.y - 52, 60 * (bossObj.hp / maxBossHp), 6);
+                    ctx.font = '900 12px sans-serif';
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillText(`にげるまで ${Math.max(0, bossObj.escapeTimer).toFixed(1)}s`, bossObj.x, bossObj.y - 66);
+                }
             }
-            ctx.translate(player.x + player.w, player.y + bob);
-            ctx.scale(-1, 1);
-            if (maiImg.complete && maiImg.naturalWidth > 0) {
-                ctx.drawImage(maiImg, 0, 0, player.w, player.h);
-            } else {
-                // Safari等でSVG未デコード時のフォールバック描画（舞ちゃん）
-                ctx.fillStyle = '#7dd3fc';
-                ctx.fillRect(10, 34, 38, 28);
-                ctx.fillStyle = '#fff2e6';
-                ctx.beginPath();
-                ctx.arc(29, 24, 18, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#ff7aa2';
-                ctx.fillRect(12, 2, 16, 10);
-                ctx.fillStyle = '#7dd3fc';
-                ctx.fillRect(28, 2, 16, 10);
-            }
-            ctx.restore();
 
-            // 浮き文字エフェクト
-            ctx.textAlign = 'center';
-            for (const p of particles) {
+            // オナラの雲の描画
+            for (const f of fartClouds) {
                 ctx.save();
-                ctx.globalAlpha = Math.max(0, p.life);
-                ctx.font = 'bold 20px "M PLUS Rounded 1c", sans-serif';
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 4;
-                ctx.strokeText(p.text, p.x, p.y);
-                ctx.fillStyle = p.color;
-                ctx.fillText(p.text, p.x, p.y);
+                ctx.globalAlpha = Math.max(0, f.life);
+                ctx.font = '44px serif';
+                ctx.fillText('💨', f.x, f.y);
                 ctx.restore();
             }
+
+            // 舞ちゃん（プレイヤー）とすーさん（シールド時）の描画
+            if (!pipeTransition || pipeTransition.type === 'out') {
+                ctx.save();
+                if (invulnTimer > 0 && Math.floor(performance.now() / 80) % 2 === 0) {
+                    ctx.globalAlpha = 0.45;
+                }
+                if (starInvulnTimer > 0) {
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 18;
+                }
+                const px = player.x + player.w / 2;
+                const py = player.y + player.h / 2;
+                ctx.translate(px, py);
+                if (dir === -1) ctx.scale(-1, 1);
+                if (maiImg.complete) {
+                    ctx.drawImage(maiImg, -player.w / 2 - 4, -player.h / 2 - 6, player.w + 8, player.h + 8);
+                } else {
+                    ctx.font = '40px serif';
+                    ctx.fillText('👧', 0, 0);
+                }
+                ctx.restore();
+
+                // 復路で守ってくれるすーさん
+                if (currentStage === 2 && suImg.complete && (suShieldCount > 0 || suGuardTimer > 0)) {
+                    ctx.save();
+                    const suX = suGuardTimer > 0 ? player.x + (dir === 1 ? -46 : player.w - 4) : player.x + 54;
+                    const suY = player.y - 4 + Math.sin(performance.now() * 0.008) * 3;
+                    if (suGuardTimer > 0) {
+                        ctx.shadowColor = '#38bdf8';
+                        ctx.shadowBlur = 16;
+                    }
+                    ctx.drawImage(suImg, suX, suY, 48, 48);
+                    ctx.restore();
+                }
+
+                // 頭上のマグネット・無敵タイマー表示
+                ctx.font = '900 13px sans-serif';
+                if (starInvulnTimer > 0) {
+                    ctx.fillStyle = '#eab308';
+                    ctx.fillText(`🌟 ${starInvulnTimer.toFixed(1)}s`, px, player.y - 16);
+                } else if (magnetTimer > 0) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillText(`🧲 ${magnetTimer.toFixed(1)}s`, px, player.y - 16);
+                }
+            }
+
+            for (const p of fashionPopups) {
+                const progress = 1 - p.life / p.maxLife;
+                const alpha = Math.max(0, Math.min(1, p.life * 1.4));
+                const popScale = progress < 0.18 ? 0.6 + (progress / 0.18) * 0.65 : 1.25 - (progress - 0.18) * 0.2;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(p.x, p.y);
+                ctx.scale(popScale, popScale);
+
+                const ringRadius = 42 + progress * 34;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(236, 72, 153, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                ctx.shadowBlur = 10;
+                ctx.font = '80px serif';
+                ctx.fillText(p.emoji, 0, 2);
+                ctx.restore();
+            }
+
+            for (const ft of floatingTexts) {
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = `900 ${ft.size}px sans-serif`;
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
         }
 
-        // メインループ
-        function gameLoop(timestamp) {
-            try {
-                const now = typeof timestamp === 'number' ? timestamp : performance.now();
-                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-                lastTime = now;
-                update(dt);
-                draw();
-            } catch (e) {
-                console.error(e);
+        function showEnding() {
+            gameState = 'ending';
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('stationBanner').classList.add('hidden');
+            document.getElementById('endingScreen').classList.remove('hidden');
+
+            if (currentStage === 1) unlockTrophy('clear1');
+            else unlockTrophy('clear2');
+            if (!tookDamageThisStage) {
+                score += 10000;
+                unlockTrophy('nodmg');
             }
-            requestAnimationFrame(gameLoop);
+            if (score >= 70000) unlockTrophy('rankA');
+            if (score >= 80000) unlockTrophy('rankSOnly');
+            if (score >= 90000) unlockTrophy('rankS');
+            if (score >= 100000) unlockTrophy('rankSS');
+            if (itemsCollected >= 100) unlockTrophy('sweets');
+            const specialCount = ['💄', '👗', '👠', '💅'].reduce((sum, em) => sum + (itemCounts[em] || 0), 0);
+            if (specialCount >= 3) unlockTrophy('fashion');
+            if (difficulty === 'hard') unlockTrophy('hardClear');
+
+            const now = new Date();
+            document.getElementById('endPhotoDate').textContent = `📸 ${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+            document.getElementById('endDiffTag').textContent = DIFF_SETTINGS[difficulty].label;
+            document.getElementById('endBadge').textContent = currentStage === 1 ? 'STAGE 1 CLEAR!' : 'ALL CLEAR!! 🎉';
+            document.getElementById('endTitle').textContent = currentStage === 1 ? '調布・すーさん家に とうちゃく！' : '舞ちゃん家マンションに 到着！';
+            document.getElementById('endMaiWrap').innerHTML = getMaiSVG(currentOutfit);
+            document.getElementById('endSuWrap').innerHTML = SU_SVG;
+            document.getElementById('endScore').textContent = score;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('mai_high_score', String(highScore));
+                updateHighScoreUI();
+            }
+
+            let rank = 'B';
+            if (score >= 100000) rank = 'SS 👑✨';
+            else if (score >= 90000) rank = 'S+ 🏆';
+            else if (score >= 80000) rank = 'S ✨';
+            else if (score >= 70000) rank = 'A';
+            document.getElementById('endRank').textContent = `ランク ${rank}` + (!tookDamageThisStage ? ' (ノーダメ+10000!)' : '');
+
+            const gotTitles = TROPHIES.filter(t => unlockedTrophies[t.id]).map(t => t.title);
+            document.getElementById('endTrophyTag').textContent = gotTitles.length > 0 ? `🏅 称号：${gotTitles[gotTitles.length - 1]}` : '';
+
+            document.getElementById('endItemsSummary').textContent = `💎 たからもの：${itemsCollected}個`;
+            const bd = document.getElementById('endItemBreakdown');
+            bd.innerHTML = Object.entries(itemCounts)
+                .map(([em, cnt]) => `<span class="bg-white border border-sky-200 px-2 py-0.5 rounded-full">${em}×${cnt}</span>`)
+                .join('');
+
+            const nextBtn = document.getElementById('nextStageBtn');
+            const mansionWrap = document.getElementById('endingMansionWrap');
+            if (currentStage === 1) {
+                nextBtn.classList.remove('hidden');
+                mansionWrap.classList.remove('hidden');
+                mansionWrap.innerHTML = `<div class="relative w-80 h-60 bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-sky-400 rounded-t-xl shadow-2xl flex flex-col items-center pt-6">
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-[22rem] h-7 bg-slate-950 border-b-4 border-sky-400 rounded-t-lg shadow-lg"></div>
+                    <div class="bg-slate-950 border border-sky-400 text-sky-300 font-pop text-xs px-5 py-1 rounded-full tracking-widest shadow">★ SU'S HOUSE（すーさん家）★</div>
+                    <div class="grid grid-cols-2 gap-5 mt-5 px-7 w-full">
+                        <div class="h-14 bg-gradient-to-br from-amber-200 to-amber-400 border-4 border-slate-700 rounded-lg shadow-[0_0_15px_rgba(251,191,36,0.6)]"></div>
+                        <div class="h-14 bg-gradient-to-br from-amber-200 to-amber-400 border-4 border-slate-700 rounded-lg shadow-[0_0_15px_rgba(251,191,36,0.6)]"></div>
+                    </div>
+                    <div class="mt-auto flex items-end gap-4">
+                        <div class="w-4 h-10 bg-emerald-500 rounded-t-full border border-emerald-700"></div>
+                        <div class="w-16 h-20 bg-gradient-to-b from-slate-700 to-slate-950 border-t-4 border-x-4 border-sky-400/70 rounded-t-lg flex items-center justify-center">
+                            <div class="w-2 h-2 rounded-full bg-amber-300 ml-8"></div>
+                        </div>
+                        <div class="w-4 h-10 bg-emerald-500 rounded-t-full border border-emerald-700"></div>
+                    </div>
+                </div>`;
+            } else {
+                nextBtn.classList.add('hidden');
+                mansionWrap.classList.remove('hidden');
+                mansionWrap.innerHTML = `<div class="relative w-80 h-72 bg-gradient-to-b from-pink-50 via-white to-rose-100 border-4 border-pink-400 rounded-t-2xl shadow-2xl flex flex-col items-center pt-5">
+                    <div class="absolute -top-5 left-1/2 -translate-x-1/2 w-[22rem] h-6 bg-gradient-to-r from-pink-500 via-amber-400 to-pink-500 rounded-t-xl shadow"></div>
+                    <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-pop text-xs px-5 py-1 rounded-full tracking-wider shadow-md">👑 舞ちゃんタワーマンション 👑</div>
+                    <div class="grid grid-cols-3 gap-3 mt-4 px-5 w-full">
+                        <div class="h-10 bg-gradient-to-br from-amber-100 to-amber-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                        <div class="h-10 bg-gradient-to-br from-sky-100 to-sky-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                        <div class="h-10 bg-gradient-to-br from-amber-100 to-amber-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                        <div class="h-10 bg-gradient-to-br from-sky-100 to-sky-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                        <div class="h-10 bg-gradient-to-br from-amber-100 to-amber-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                        <div class="h-10 bg-gradient-to-br from-sky-100 to-sky-300 border-2 border-pink-300 rounded shadow-inner"></div>
+                    </div>
+                    <div class="mt-auto w-24 h-16 bg-gradient-to-b from-pink-400 to-rose-600 border-t-4 border-x-4 border-amber-300 rounded-t-xl flex items-center justify-center shadow-lg">
+                        <div class="w-16 h-12 bg-amber-100/80 rounded-t-lg border-2 border-white"></div>
+                    </div>
+                </div>`;
+            }
+
+            const conf = document.getElementById('endingConfetti');
+            conf.innerHTML = '';
+            const colors = ['#f472b6', '#fbcfe8', '#ffffff', '#fde047'];
+            for (let i = 0; i < 36; i++) {
+                const el = document.createElement('div');
+                el.className = 'petal';
+                el.style.left = `${Math.random() * 100}%`;
+                el.style.width = `${10 + Math.random() * 8}px`;
+                el.style.height = `${10 + Math.random() * 8}px`;
+                el.style.background = colors[i % colors.length];
+                el.style.animationDuration = `${2.5 + Math.random() * 3}s`;
+                el.style.animationDelay = `${Math.random() * 2}s`;
+                conf.appendChild(el);
+            }
         }
 
-        function bootGame() {
-            resizeCanvas();
-            initClouds();
-            // ボタンのクリックを確実に紐付け（onclickとの二重実行を防止）
-            const startBtn = document.getElementById('startBtn');
-            if (startBtn) {
-                startBtn.onclick = null;
-                startBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    startGame();
-                });
-            }
-            const helpBtn = document.getElementById('helpBtn');
-            if (helpBtn) {
-                helpBtn.onclick = null;
-                helpBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    toggleHelp(true);
-                });
-            }
-            lastTime = performance.now();
-            requestAnimationFrame(gameLoop);
+        function gameLoop(now) {
+            if (isPaused) return;
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            draw();
+            if (gameState === 'playing' && !isPaused) animId = requestAnimationFrame(gameLoop);
         }
 
-        if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', bootGame);
-        } else {
-            bootGame();
+        // --- イベント登録 ---
+        document.getElementById('startBtn').addEventListener('click', () => startGame(1));
+        document.getElementById('nextStageBtn').addEventListener('click', () => startGame(2));
+        document.getElementById('pauseBtn').addEventListener('click', togglePause);
+        document.getElementById('resumeBtn').addEventListener('click', togglePause);
+        document.getElementById('muteBtn').addEventListener('click', toggleMute);
+        document.getElementById('titleMuteBtn').addEventListener('click', toggleMute);
+        document.getElementById('pauseMuteBtn').addEventListener('click', toggleMute);
+
+        function backToTitle() {
+            stopBGM();
+            isPaused = false;
+            gameState = 'title';
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseModal').classList.add('hidden');
+            document.getElementById('endingScreen').classList.add('hidden');
+            document.getElementById('bonusBanner').classList.add('hidden');
+            document.getElementById('stationBanner').classList.add('hidden');
+            document.getElementById('fashionCompleteBanner').classList.add('hidden');
+            document.getElementById('fashionFlash').classList.add('hidden');
+            document.getElementById('titleScreen').classList.remove('hidden');
+            updateMuteUI();
+            updateHighScoreUI();
         }
+        document.getElementById('pauseTitleBtn').addEventListener('click', backToTitle);
+        document.getElementById('backToTitleBtn').addEventListener('click', backToTitle);
+
+        const OUTFIT_LABELS = {
+            pink: 'ピンク',
+            blue: '水色',
+            gold: 'ゴールド',
+            night: '夜空'
+        };
+        function updateOutfitUI() {
+            const styles = {
+                pink: { active: 'bg-pink-500 text-white border-pink-700 shadow-md scale-[1.06]', idle: 'bg-pink-100 text-pink-700 border-transparent opacity-70' },
+                blue: { active: 'bg-sky-500 text-white border-sky-700 shadow-md scale-[1.06]', idle: 'bg-sky-100 text-sky-700 border-transparent opacity-70' },
+                gold: { active: 'bg-amber-500 text-white border-amber-700 shadow-md scale-[1.06]', idle: 'bg-amber-100 text-amber-800 border-transparent opacity-70' },
+                night: { active: 'bg-indigo-700 text-white border-indigo-950 shadow-md scale-[1.06]', idle: 'bg-indigo-100 text-indigo-800 border-transparent opacity-70' }
+            };
+            document.querySelectorAll('.outfit-btn').forEach(btn => {
+                const o = btn.dataset.outfit;
+                const isSelected = o === currentOutfit;
+                btn.className = `outfit-btn flex-1 py-1.5 rounded-xl text-xs font-black border-2 transition-all ${isSelected ? styles[o].active : styles[o].idle}`;
+                btn.textContent = (isSelected ? '✓ ' : '') + OUTFIT_LABELS[o];
+            });
+        }
+        updateOutfitUI();
+
+        document.querySelectorAll('.outfit-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentOutfit = btn.dataset.outfit;
+                updateOutfitUI();
+                refreshCharImages();
+            });
+        });
+
+        function updateDiffUI() {
+            const styles = {
+                easy: { active: 'bg-emerald-500 text-white border-emerald-700 shadow-md scale-[1.03]', idle: 'bg-emerald-50 text-emerald-700 border-transparent opacity-70' },
+                normal: { active: 'bg-amber-500 text-white border-amber-700 shadow-md scale-[1.03]', idle: 'bg-amber-50 text-amber-700 border-transparent opacity-70' },
+                hard: { active: 'bg-rose-500 text-white border-rose-700 shadow-md scale-[1.03]', idle: 'bg-rose-50 text-rose-700 border-transparent opacity-70' }
+            };
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                const d = btn.dataset.diff;
+                const isSelected = d === difficulty;
+                btn.className = `diff-btn flex-1 py-2 rounded-xl text-xs font-black border-2 transition-all ${isSelected ? styles[d].active : styles[d].idle}`;
+                btn.textContent = (isSelected ? '✓ ' : '') + DIFF_SETTINGS[d].label;
+            });
+        }
+        updateDiffUI();
+
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                difficulty = btn.dataset.diff;
+                updateDiffUI();
+            });
+        });
+
+        document.getElementById('trophyOpenBtn').addEventListener('click', () => {
+            const list = document.getElementById('trophyList');
+            list.innerHTML = TROPHIES.map(t => {
+                const ok = !!unlockedTrophies[t.id];
+                return `<div class="p-2.5 rounded-xl border-2 ${ok ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200 opacity-60'}">
+                    <div class="text-sm font-black ${ok ? 'text-amber-700' : 'text-slate-500'}">${ok ? '🏆' : '🔒'} ${t.title}</div>
+                    <div class="text-[11px] font-bold text-slate-500">${t.desc}</div>
+                </div>`;
+            }).join('');
+            document.getElementById('trophyModal').classList.remove('hidden');
+        });
+        document.getElementById('trophyCloseBtn').addEventListener('click', () => {
+            document.getElementById('trophyModal').classList.add('hidden');
+        });
+        document.getElementById('manualOpenBtn').addEventListener('click', () => {
+            document.getElementById('manualModal').classList.remove('hidden');
+        });
+        document.getElementById('manualCloseBtn').addEventListener('click', () => {
+            document.getElementById('manualModal').classList.add('hidden');
+        });
+
+        const jumpBtn = document.getElementById('jumpBtn');
+        jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); jumpHeld = true; doJump(); });
+        window.addEventListener('pointerup', () => { jumpHeld = false; });
+        document.getElementById('fartBtn').addEventListener('click', doFart);
+        document.getElementById('pipeBtn').addEventListener('click', doPipeAction);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'KeyP') togglePause();
+            if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) doJump(); jumpHeld = true; }
+            if (e.code === 'KeyF') doFart();
+            if (e.code === 'ArrowDown') doPipeAction();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') jumpHeld = false;
+        });
     </script>
 </body>
 </html>
